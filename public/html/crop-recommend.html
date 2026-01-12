@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Crop Recommendation</h1>
+      <p>Get personalized crop recommendations based on your land and conditions.</p>
+    </div>
+
+    <div class="recommendation-section">
+      <div id="alertContainer"></div>
+      
+      <div id="recommendationsContainer" style="display: none;">
+        <h2>Recommended Crops</h2>
+        <div class="recommendations-grid" id="recommendationsGrid">
+          <!-- Recommendations will be inserted here -->
+        </div>
+      </div>
+      
+      <form id="cropRecommendForm" class="recommendation-form">
+          <div class="form-group">
+            <label for="landSize">Land Size (in acres)</label>
+            <input type="number" id="landSize" name="landSize" step="0.1" min="0" required
+              value="">
+          </div>
+          <div class="form-group">
+            <label for="soilType">Soil Type</label>
+            <select id="soilType" name="soilType" required>
+              <option value="">Select soil type</option>
+              <option value="black" >Black Soil</option>
+              <option value="red" >Red Soil</option>
+              <option value="alluvial" >Alluvial Soil</option>
+              <option value="laterite" >Laterite Soil</option>
+              <option value="mountain" >Mountain Soil</option>
+              <option value="desert" >Desert Soil</option>
+              <option value="other" >Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="waterAvailability">Water Availability</label>
+            <select id="waterAvailability" name="waterAvailability" required>
+              <option value="">Select water availability</option>
+              <option value="good" >Good</option>
+              <option value="moderate" >Moderate</option>
+              <option value="poor" >Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="location">Location (State/District)</label>
+            <input type="text" id="location" name="location" required
+              value="">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Get Recommendations</button>
+        </form>
+      
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // Crop Recommendation Form Handler
+    document.getElementById('cropRecommendForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const alertContainer = document.getElementById('alertContainer');
+      const recommendationsContainer = document.getElementById('recommendationsContainer');
+      const recommendationsGrid = document.getElementById('recommendationsGrid');
+      const formData = new FormData(this);
+      
+      const recommendationData = {
+        landSize: parseFloat(formData.get('landSize')) || 0,
+        soilType: formData.get('soilType'),
+        waterAvailability: formData.get('waterAvailability'),
+        location: formData.get('location') || ''
+      };
+      
+      // Validate required fields
+      if (!recommendationData.soilType || !recommendationData.waterAvailability) {
+        alertContainer.innerHTML = '<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> Please fill in all required fields.</div>';
+        return;
+      }
+      
+      try {
+        alertContainer.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> Getting recommendations...</div>';
+        recommendationsContainer.style.display = 'none';
+        
+        const response = await fetch('/crop/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(recommendationData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${data.error}</div>`;
+          return;
+        }
+        
+        if (data.recommendations && data.recommendations.length > 0) {
+          alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Recommendations generated successfully!</div>';
+          
+          // Clear previous recommendations
+          recommendationsGrid.innerHTML = '';
+          
+          // Display recommendations
+          data.recommendations.forEach(rec => {
+            const profitClass = rec.profitPotential.toLowerCase().replace(/\s+/g, '-');
+            const card = document.createElement('div');
+            card.className = 'recommendation-card';
+            card.innerHTML = `
+              <div class="rec-header">
+                <h3>${rec.crop}</h3>
+                <span class="profit-badge profit-${profitClass}">
+                  ${rec.profitPotential}
+                </span>
+              </div>
+              <div class="rec-details">
+                <p><strong>Sustainability:</strong> ${rec.sustainability}</p>
+                <p><strong>Season:</strong> ${rec.season}</p>
+              </div>
+            `;
+            recommendationsGrid.appendChild(card);
+          });
+          
+          recommendationsContainer.style.display = 'block';
+          
+          // Scroll to recommendations
+          recommendationsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          alertContainer.innerHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> No recommendations found for your criteria.</div>';
+        }
+      } catch (error) {
+        console.error('Crop recommendation error:', error);
+        alertContainer.innerHTML = '<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

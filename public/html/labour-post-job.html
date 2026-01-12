@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Post a Labour Job</h1>
+    </div>
+
+    <div class="form-container">
+      <form action="/labour/post-job" method="POST" class="listing-form" id="post-job-form">
+        <div class="form-group">
+          <label for="workType">Work Type</label>
+          <select id="workType" name="workType" required onchange="calculateRequirements()">
+            <option value="">Select work type</option>
+            <option value="harvest">Harvest</option>
+            <option value="sow">Sow</option>
+            <option value="plough">Plough</option>
+            <option value="irrigation">Irrigation</option>
+            <option value="pipeline">Pipeline</option>
+            <option value="pruning">Pruning</option>
+            <option value="spraying">Spraying</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Job Description</label>
+          <textarea id="description" name="description" required placeholder="Describe the work to be done..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" required>
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="district">District</label>
+            <input type="text" id="district" name="district">
+          </div>
+          <div class="form-group">
+            <label for="pincode">Pincode</label>
+            <input type="text" id="pincode" name="pincode">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="duration">Duration (days)</label>
+            <input type="number" id="duration" name="duration" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="startDate">Start Date</label>
+            <input type="date" id="startDate" name="startDate" required>
+          </div>
+        </div>
+
+        <div id="requirements-display" class="form-group" style="display: none;">
+          <div class="requirements-box">
+            <h4>System Recommendations:</h4>
+            <p id="labour-count">Labour needed: <span id="labour-count-value"></span></p>
+            <p id="min-wage">Minimum wage: ₹<span id="min-wage-value"></span> per day</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="actualWage">Wage per day (₹)</label>
+          <input type="number" id="actualWage" name="actualWage" min="0" required>
+          <small class="form-hint">You can set a higher wage than the minimum recommended</small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Post Job</button>
+          <a href="/labour.html" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/components.js"></script>
+  <script>
+    // Calculate requirements when work type changes
+    async function calculateRequirements() {
+      const workType = document.getElementById('workType').value;
+      if (!workType) {
+        document.getElementById('requirements-display').style.display = 'none';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/labour/api/calculate-requirements', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ workType })
+        });
+
+        if (response.ok) {
+          const requirements = await response.json();
+          document.getElementById('labour-count-value').textContent = requirements.labourCount;
+          document.getElementById('min-wage-value').textContent = requirements.minWage;
+          document.getElementById('actualWage').min = requirements.minWage;
+          document.getElementById('actualWage').value = requirements.minWage;
+          document.getElementById('requirements-display').style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error calculating requirements:', error);
+      }
+    }
+
+    // Handle form submission
+    document.getElementById('post-job-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        const response = await fetch('/labour/post-job', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          alert('Job posted successfully!');
+          window.location.href = result.redirect || '/labour.html';
+        } else {
+          alert(result.error || 'Failed to post job');
+        }
+      } catch (error) {
+        console.error('Error posting job:', error);
+        alert('Failed to post job');
+      }
+    });
+  </script>
+</body>
+</html>

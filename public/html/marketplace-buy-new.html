@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Buy Products</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .marketplace-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .filters-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-group label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .product-header {
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .product-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .seller-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .badge-company { background: #28a745; }
+    .badge-farmer { background: #007bff; }
+    .badge-merchant { background: #ffc107; color: #000; }
+
+    .product-body {
+      padding: 15px;
+    }
+
+    .product-price {
+      font-size: 20px;
+      font-weight: bold;
+      color: #28a745;
+      margin: 10px 0;
+    }
+
+    .product-stock {
+      color: #666;
+      font-size: 14px;
+      margin: 5px 0;
+    }
+
+    .stock-high { color: #28a745; }
+    .stock-low { color: #ff6b35; }
+    .stock-out { color: #dc3545; }
+
+    .product-actions {
+      padding: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary { background: #007bff; color: white; }
+    .btn-primary:hover { background: #0056b3; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .btn-secondary:hover { background: #545b62; }
+
+    .loading-state, .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 0;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .close {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .alert {
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+
+    .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+    @media (max-width: 768px) {
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="theme-light">
+  <div id="header-container"></div>
+
+  <main class="main-content">
+    <div class="marketplace-container">
+      <div class="page-header">
+        <h1><i class="fas fa-shopping-cart"></i> Buy Products</h1>
+        <p>Find seeds, fertilizers, equipment, and fresh produce from trusted sellers</p>
+      </div>
+
+      <!-- Filters Section -->
+      <div class="filters-section">
+        <h3><i class="fas fa-filter"></i> Filters</h3>
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label>Category</label>
+            <select id="categoryFilter" onchange="applyFilters()">
+              <option value="all">All Categories</option>
+              <option value="seed">🌱 Seeds</option>
+              <option value="fertilizer">🌿 Fertilizers</option>
+              <option value="iot_device">📡 IoT Devices</option>
+              <option value="crop">🚜 Crops</option>
+              <option value="equipment">🔧 Equipment</option>
+              <option value="pesticide">🧪 Pesticides</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Seller Type</label>
+            <select id="sellerTypeFilter" onchange="applyFilters()">
+              <option value="all">All Sellers</option>
+              <option value="company">🏢 DigiFarmHelp (Company)</option>
+              <option value="farmer">👨‍🌾 Farmers</option>
+              <option value="merchant">🏪 Merchants</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Search</label>
+            <input type="text" id="searchFilter" placeholder="Search products..." onkeyup="debounceSearch()">
+          </div>
+
+          <div class="filter-group">
+            <label>Location</label>
+            <input type="text" id="locationFilter" placeholder="City or State" onkeyup="debounceSearch()">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="applyFilters()">
+            <i class="fas fa-search"></i> Apply Filters
+          </button>
+          <button class="btn btn-secondary" onclick="clearFilters()">
+            <i class="fas fa-times"></i> Clear Filters
+          </button>
+          <div id="resultsCount" style="align-self: center; font-weight: 600;"></div>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="productsGrid" class="products-grid">
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin" style="font-size: 24px;"></i>
+          <p>Loading products...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Purchase Modal -->
+  <div id="purchaseModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-shopping-cart"></i> Complete Purchase</h2>
+        <span class="close" onclick="closePurchaseModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div id="purchaseAlertContainer"></div>
+        <div id="purchaseContent">
+          <!-- Purchase form will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-container"></div>
+
+  <!-- Scripts -->
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <script>
+    // ============================================
+    // Global Variables
+    // ============================================
+    let currentUser = null;
+    let currentFilters = {
+      category: 'all',
+      sellerType: 'all',
+      search: '',
+      location: ''
+    };
+    let searchTimeout = null;
+
+    // ============================================
+    // Initialization
+    // ============================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      console.log('🛒 Marketplace buy page initializing...');
+
+      try {
+        // Get current user
+        await loadCurrentUser();
+
+        // Load URL parameters
+        loadUrlFilters();
+
+        // Load products
+        await loadProducts();
+
+        console.log('✅ Marketplace buy page initialized');
+      } catch (error) {
+        console.error('❌ Initialization error:', error);
+        showError('Failed to initialize marketplace');
+      }
+      
+          // Fetch products from the API
+          const url = '/api/marketplace/products';
+    });
+
+    // ============================================
+    // User Management
+    // ============================================
+    async function loadCurrentUser() {
+      try {
+        const response = await fetch('/api/user');
+        const data = await response.json();
+        currentUser = data.user || null;
+        console.log('👤 Current user:', currentUser);
+      } catch (error) {
+        console.warn('⚠️ Could not load user:', error);
+        currentUser = null;
+      }
+    }
+
+    // ============================================
+    // Filter Management
+    // ============================================
+    function loadUrlFilters() {
+      const urlParams = new URLSearchParams(window.location.search);
+      currentFilters.category = urlParams.get('category') || 'all';
+      currentFilters.sellerType = urlParams.get('sellerType') || 'all';
+      currentFilters.search = urlParams.get('search') || '';
+      currentFilters.location = urlParams.get('location') || '';
+
+      // Update form elements
+      document.getElementById('categoryFilter').value = currentFilters.category;
+      document.getElementById('sellerTypeFilter').value = currentFilters.sellerType;
+      document.getElementById('searchFilter').value = currentFilters.search;
+      document.getElementById('locationFilter').value = currentFilters.location;
+    }
+
+    function applyFilters() {
+      currentFilters.category = document.getElementById('categoryFilter').value;
+      currentFilters.sellerType = document.getElementById('sellerTypeFilter').value;
+      currentFilters.search = document.getElementById('searchFilter').value.trim();
+      currentFilters.location = document.getElementById('locationFilter').value.trim();
+
+      // Update URL
+      const params = new URLSearchParams();
+      Object.entries(currentFilters).forEach(([key, value]) => {
+        if (value && value !== 'all') params.set(key, value);
+      });
+
+      const newUrl = `${window.location.pathname}?${params.toString()}`;
+      window.history.pushState({}, '', newUrl);
+
+      loadProducts();
+    }
+
+    function clearFilters() {
+      currentFilters = {
+        category: 'all',
+        sellerType: 'all',
+        search: '',
+        location: ''
+      };
+
+      document.getElementById('categoryFilter').value = 'all';
+      document.getElementById('sellerTypeFilter').value = 'all';
+      document.getElementById('searchFilter').value = '';
+      document.getElementById('locationFilter').value = '';
+
+      window.history.pushState({}, '', window.location.pathname);
+      loadProducts();
+    }
+
+    function debounceSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(applyFilters, 500);
+    }
+
+    // ============================================
+    // Product Loading
+    // ============================================
+    async function loadProducts() {
+      const grid = document.getElementById('productsGrid');
+      if (!grid) return;
+
+      // Show loading state
+      grid.innerHTML = `
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin" style="font-size: 24px;"></i>
+          <p>Loading products...</p>
+        </div>
+      `;
+
+      try {
+        console.log('🔄 Loading products with filters:', currentFilters);
+
+        const params = new URLSearchParams(currentFilters);
+        // Server routes mount the marketplace API under /api/marketplace
+        const response = await fetch(`/api/marketplace/api/products?${params.toString()}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log('✅ Products loaded:', data);
+
+        displayProducts(data.products || []);
+        updateResultsCount(data.totalCount || 0);
+
+      } catch (error) {
+        console.error('❌ Error loading products:', error);
+        grid.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #dc3545;"></i>
+            <p><strong>Failed to load products</strong></p>
+            <p>${error.message}</p>
+            <button class="btn btn-primary" onclick="loadProducts()">
+              <i class="fas fa-redo"></i> Try Again
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function displayProducts(products) {
+      const grid = document.getElementById('productsGrid');
+
+      if (!products || products.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-search" style="font-size: 48px; color: #6c757d;"></i>
+            <p>No products found matching your criteria</p>
+            <button class="btn btn-secondary" onclick="clearFilters()">
+              <i class="fas fa-times"></i> Clear Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = '';
+
+      products.forEach(product => {
+        const card = createProductCard(product);
+        grid.appendChild(card);
+      });
+
+      console.log(`✅ Displayed ${products.length} products`);
+    }
+
+    function createProductCard(product) {
+      // Determine seller badge
+      const sellerType = product.sellerType || 'farmer';
+      const badgeClass = sellerType === 'company' ? 'badge-company' :
+                        sellerType === 'merchant' ? 'badge-merchant' : 'badge-farmer';
+
+      // Determine stock status
+      const stockStatus = product.quantity > 10 ? 'stock-high' :
+                         product.quantity > 0 ? 'stock-low' : 'stock-out';
+      const stockText = product.quantity > 10 ? 'In Stock' :
+                       product.quantity > 0 ? 'Limited Stock' : 'Out of Stock';
+
+      // Check if user owns this product
+      const isOwner = currentUser && product.sellerId &&
+                     product.sellerId.toString() === currentUser.id.toString();
+
+      const card = document.createElement('div');
+      card.className = 'product-card';
+
+      card.innerHTML = `
+        <div class="product-header">
+          <h3>${escapeHtml(product.name || 'Unknown Product')}</h3>
+          <span class="seller-badge ${badgeClass}">${product.sellerTypeLabel || 'Unknown'}</span>
+        </div>
+
+        <div class="product-body">
+          <p class="product-description">${escapeHtml(product.description || '')}</p>
+
+          <div class="product-price">${product.formattedPrice || `₹${product.price}/${product.unit || 'unit'}`}</div>
+
+          <div class="product-stock ${stockStatus}">
+            <i class="fas fa-boxes"></i> ${stockText} (${product.quantity || 0} ${product.unit || 'units'})
+          </div>
+
+          ${product.location_city ? `
+            <div class="product-location">
+              <i class="fas fa-map-marker-alt"></i> ${product.location_city}, ${product.location_state || ''}
+            </div>
+          ` : ''}
+
+          ${product.sellerInfo ? `
+            <div class="seller-info">
+              <i class="fas fa-user"></i> ${product.sellerInfo.name || 'Unknown Seller'}
+              ${product.sellerInfo.phone ? ` • ${product.sellerInfo.phone}` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="product-actions">
+          ${isOwner ? `
+            <button class="btn btn-secondary" onclick="editProduct('${product.id}', '${product.isCrop ? 'crop' : 'product'}')">
+              <i class="fas fa-edit"></i> Edit Listing
+            </button>
+          ` : product.quantity > 0 ? `
+            <button class="btn btn-primary" onclick="buyProduct('${product.id}', ${JSON.stringify(product).replace(/"/g, '&quot;')})">
+              <i class="fas fa-shopping-cart"></i> Buy Now
+            </button>
+          ` : `
+            <button class="btn btn-secondary" disabled>
+              <i class="fas fa-times"></i> Out of Stock
+            </button>
+          `}
+        </div>
+      `;
+
+      return card;
+    }
+
+    function updateResultsCount(count) {
+      const countElement = document.getElementById('resultsCount');
+      if (countElement) {
+        countElement.textContent = `${count} product${count !== 1 ? 's' : ''} found`;
+      }
+    }
+
+    // ============================================
+    // Purchase Flow
+    // ============================================
+    async function buyProduct(productId, productData) {
+      try {
+        const product = JSON.parse(productData.replace(/&quot;/g, '"'));
+        console.log('🛒 Initiating purchase for:', product);
+
+        // Get quantity from user
+        const quantity = prompt(
+          `Enter quantity to buy:\n\nProduct: ${product.name}\nPrice: ₹${product.price}/${product.unit}\nAvailable: ${product.quantity} ${product.unit}`,
+          '1'
+        );
+
+        if (!quantity || isNaN(quantity) || parseFloat(quantity) <= 0) {
+          return;
+        }
+
+        const qty = parseFloat(quantity);
+        if (qty > product.quantity) {
+          alert(`Only ${product.quantity} ${product.unit} available.`);
+          return;
+        }
+
+        // Show purchase modal
+        showPurchaseModal(product, qty);
+
+      } catch (error) {
+        console.error('❌ Error initiating purchase:', error);
+        alert('Failed to initiate purchase. Please try again.');
+      }
+    }
+
+    function showPurchaseModal(product, quantity) {
+      const modal = document.getElementById('purchaseModal');
+      const content = document.getElementById('purchaseContent');
+
+      const totalAmount = quantity * product.price;
+      const isCompanyProduct = product.sellerType === 'company';
+
+      content.innerHTML = `
+        <div class="purchase-summary" style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+          <h4>Purchase Summary</h4>
+          <p><strong>Product:</strong> ${escapeHtml(product.name)}</p>
+          <p><strong>Quantity:</strong> ${quantity} ${product.unit}</p>
+          <p><strong>Price per unit:</strong> ₹${product.price}</p>
+          <p><strong>Total Amount:</strong> ₹${totalAmount.toFixed(2)}</p>
+        </div>
+
+        ${isCompanyProduct ? `
+          <div class="delivery-section">
+            <h4><i class="fas fa-truck"></i> Delivery Address</h4>
+            <div class="form-group">
+              <label>Street Address *</label>
+              <input type="text" id="deliveryAddress" placeholder="Street Address" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label>City *</label>
+                <input type="text" id="deliveryCity" placeholder="City" required>
+              </div>
+              <div class="form-group">
+                <label>State *</label>
+                <input type="text" id="deliveryState" placeholder="State" required>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label>Pincode *</label>
+                <input type="text" id="deliveryPincode" placeholder="Pincode" required>
+              </div>
+              <div class="form-group">
+                <label>Phone *</label>
+                <input type="tel" id="deliveryPhone" placeholder="Phone" required>
+              </div>
+            </div>
+            <p class="info-text"><i class="fas fa-info-circle"></i> Home delivery will be arranged within 3-5 business days.</p>
+          </div>
+        ` : `
+          <div class="pickup-section">
+            <h4><i class="fas fa-hand-paper"></i> Pickup Information</h4>
+            <p><strong>Seller Location:</strong> ${product.location_city || 'N/A'}, ${product.location_state || ''}</p>
+            <p>You will need to collect the product from the seller's location. Contact the seller to arrange pickup.</p>
+            ${product.sellerInfo?.phone ? `<p><strong>Contact:</strong> ${product.sellerInfo.phone}</p>` : ''}
+          </div>
+        `}
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="paymentMethod" class="form-control">
+            <option value="razorpay">💳 Razorpay (Online Payment)</option>
+            <option value="cod">💵 Cash on Delivery (COD)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button class="btn btn-secondary" onclick="closePurchaseModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="processPurchase(${JSON.stringify(product).replace(/"/g, '&quot;')}, ${quantity})">
+            <i class="fas fa-credit-card"></i> Complete Purchase
+          </button>
+        </div>
+      `;
+
+      modal.style.display = 'block';
+    }
+
+    function closePurchaseModal() {
+      document.getElementById('purchaseModal').style.display = 'none';
+    }
+
+    async function processPurchase(product, quantity) {
+      const alertContainer = document.getElementById('purchaseAlertContainer');
+      const paymentMethod = document.getElementById('paymentMethod').value;
+
+      // Clear previous alerts
+      alertContainer.innerHTML = '';
+
+      try {
+        // Validate delivery address for company products
+        let deliveryAddress = null;
+        if (product.sellerType === 'company') {
+          const address = document.getElementById('deliveryAddress').value.trim();
+          const city = document.getElementById('deliveryCity').value.trim();
+          const state = document.getElementById('deliveryState').value.trim();
+          const pincode = document.getElementById('deliveryPincode').value.trim();
+          const phone = document.getElementById('deliveryPhone').value.trim();
+
+          if (!address || !city || !state || !pincode || !phone) {
+            alertContainer.innerHTML = '<div class="alert alert-error">Please fill all delivery address fields.</div>';
+            return;
+          }
+
+          deliveryAddress = JSON.stringify({ address, city, state, pincode, phone });
+        }
+
+        // Prepare order data
+        const orderData = {
+          productId: product.isCrop ? null : product.id,
+          cropId: product.isCrop ? product.id : null,
+          productType: product.isCrop ? 'crop' : 'product',
+          productName: product.name,
+          quantity: quantity,
+          unit: product.unit || 'unit',
+          pricePerUnit: product.price,
+          totalAmount: quantity * product.price,
+          sellerType: product.sellerType,
+          sellerId: product.sellerId,
+          deliveryAddress: deliveryAddress,
+          pickupLocation: product.sellerType !== 'company' ?
+            `${product.location_city || ''}, ${product.location_state || ''}` : null,
+          paymentMethod: paymentMethod
+        };
+
+        console.log('📝 Processing order:', orderData);
+
+        // Show processing message
+        alertContainer.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> Processing your order...</div>';
+
+        if (paymentMethod === 'razorpay') {
+          // Razorpay payment (simulated)
+          setTimeout(async () => {
+            try {
+              await submitOrder(orderData, 'completed', 'confirmed');
+            } catch (error) {
+              alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${error.message}</div>`;
+            }
+          }, 2000);
+
+        } else {
+          // COD
+          await submitOrder(orderData, 'pending', 'pending');
+        }
+
+      } catch (error) {
+        console.error('❌ Purchase processing error:', error);
+        alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${error.message}</div>`;
+      }
+    }
+
+    async function submitOrder(orderData, paymentStatus, orderStatus) {
+      const alertContainer = document.getElementById('purchaseAlertContainer');
+
+      try {
+        const response = await fetch('/marketplace/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...orderData,
+            paymentStatus,
+            orderStatus
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || `HTTP ${response.status}`);
+        }
+
+        if (result.success) {
+          alertContainer.innerHTML = `
+            <div class="alert alert-success">
+              <i class="fas fa-check-circle"></i>
+              <strong>Order placed successfully!</strong><br>
+              Order ID: ${result.orderId}<br>
+              Total: ₹${orderData.totalAmount.toFixed(2)}<br>
+              Payment: ${orderData.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid Online'}
+            </div>
+          `;
+
+          setTimeout(() => {
+            closePurchaseModal();
+            loadProducts(); // Refresh to show updated stock
+          }, 3000);
+        } else {
+          throw new Error(result.error || 'Order failed');
+        }
+
+      } catch (error) {
+        console.error('❌ Order submission error:', error);
+        alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${error.message}</div>`;
+      }
+    }
+
+    // ============================================
+    // Utility Functions
+    // ============================================
+    function escapeHtml(text) {
+      if (text == null) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showError(message) {
+      const grid = document.getElementById('productsGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #dc3545;"></i>
+            <p><strong>Error</strong></p>
+            <p>${escapeHtml(message)}</p>
+          </div>
+        `;
+      }
+    }
+
+    function editProduct(productId, productType) {
+      if (productType === 'crop') {
+        if (confirm('Edit crop listing? You will be redirected to the crop creation page.')) {
+          window.location.href = `/marketplace/crops/create`;
+        }
+      } else {
+        if (confirm('Edit product listing? You will be redirected to the sell page.')) {
+          window.location.href = `/marketplace/sell`;
+        }
+      }
+    }
+
+    // ============================================
+    // Modal Event Handlers
+    // ============================================
+    window.onclick = function(event) {
+      const modal = document.getElementById('purchaseModal');
+      if (event.target === modal) {
+        closePurchaseModal();
+      }
+    };
+  </script>
+</body>
+</html></content>
+<parameter name="filePath">c:\Users\mayan\OneDrive\Desktop\3RD SEM\web-dev-final-6-01-25\mayank project\public\html\marketplace-buy-new.html

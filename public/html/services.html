@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Farm Services</h1>
+      <div class="filter-tabs">
+        <a href="/services" class="tab ">All</a>
+        <a href="/services?serviceType=borewell_digging" class="tab ">Borewell Digging</a>
+        <a href="/services?serviceType=borewell_repair" class="tab ">Borewell Repair</a>
+        <a href="/services?serviceType=cold_storage" class="tab ">Cold Storage</a>
+        <a href="/services?serviceType=equipment_rental" class="tab ">Equipment Rental</a>
+      </div>
+      
+        <a href="/services/register" class="btn btn-primary">Register Service</a>
+      
+    </div>
+
+    <div class="services-grid">
+
+          <div class="service-card">
+            <div class="service-header">
+              <h3></h3>
+              <span class="service-type"></span>
+            </div>
+            <div class="service-info">
+              <p></p>
+              <p><strong>Price:</strong> ₹/</p>
+              <p><strong>Location:</strong> , </p>
+              <p><strong>Availability:</strong> <span class="availability-"></span></p>
+              
+                <p><strong>Provider:</strong> </p>
+                
+                  <p><strong>Contact:</strong> </p>
+
+            </div>
+            <button class="btn btn-primary btn-block">Book Service</button>
+          </div>
+
+        <div class="empty-state">
+          <p>No services available in this category.</p>
+        </div>
+      
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/services.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Hire Labour</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Hire Labour</h1>
+        <% if (user) { %>
+          <a href="/labour/register" class="btn btn-primary">Register as Labour</a>
+          <a href="/labour/agency/register" class="btn btn-primary">Register Agency</a>
+        <% } %>
+      </div>
+
+      <div class="labour-section">
+        <h2>Individual Labourers</h2>
+        <div class="labour-grid">
+          <% if (typeof error !== 'undefined' && error) { %>
+            <div class="empty-state">
+              <p><%= error %></p>
+            </div>
+          <% } else if (labourers && labourers.length > 0) { %>
+            <% labourers.forEach(labourer => { %>
+              <% 
+                const user = labourer.userId || {};
+                const location = labourer.location || {};
+              %>
+              <div class="labour-card">
+                <div class="labour-header">
+                  <h3><%= user.name || 'Unknown' %></h3>
+                  <span class="rating">⭐ <%= labourer.rating || 0 %></span>
+                </div>
+                <div class="labour-info">
+                  <p><strong>Skills:</strong> <%= (labourer.skills || []).join(', ') || 'N/A' %></p>
+                  <p><strong>Work Radius:</strong> <%= labourer.workRadius || 0 %> km</p>
+                  <p><strong>Daily Rate:</strong> ₹<%= labourer.dailyRate || 0 %></p>
+                  <p><strong>Location:</strong> <%= location.city || '' %>, <%= location.state || '' %></p>
+                  <p><strong>Total Jobs:</strong> <%= labourer.totalJobs || 0 %></p>
+                  <% if (user.phone) { %>
+                    <p><strong>Contact:</strong> <%= user.phone %></p>
+                  <% } %>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="contactLabourer('<%= user.phone || '' %>', '<%= user.name || '' %>')">Hire Now</button>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <div class="empty-state">
+              <p>No labourers available at this time.</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="labour-section">
+        <h2>Labour Agencies</h2>
+        <div class="labour-grid">
+          <% if (agencies && agencies.length > 0) { %>
+            <% agencies.forEach(agency => { %>
+              <% 
+                const user = agency.userId || {};
+                const location = agency.location || {};
+              %>
+              <div class="labour-card">
+                <div class="labour-header">
+                  <h3><%= agency.agencyName || 'Unknown Agency' %></h3>
+                </div>
+                <div class="labour-info">
+                  <p><strong>Services:</strong> <%= (agency.services || []).join(', ') || 'N/A' %></p>
+                  <p><strong>Tools:</strong> <%= (agency.tools || []).join(', ') || 'N/A' %></p>
+                  <p><strong>Manpower:</strong> <%= agency.manpower || 0 %></p>
+                  <p><strong>Location:</strong> <%= location.city || '' %>, <%= location.state || '' %></p>
+                  <% if (user.phone) { %>
+                    <p><strong>Contact:</strong> <%= user.phone %></p>
+                  <% } %>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="contactAgency('<%= user.phone || '' %>', '<%= agency.agencyName || '' %>')">Contact Agency</button>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <div class="empty-state">
+              <p>No agencies available at this time.</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    function contactLabourer(phone, name) {
+      if (phone) {
+        alert(`Contact ${name || 'Labourer'}: ${phone}`);
+      } else {
+        alert('Contact information not available');
+      }
+    }
+    
+    function contactAgency(phone, name) {
+      if (phone) {
+        alert(`Contact ${name || 'Agency'}: ${phone}`);
+      } else {
+        alert('Contact information not available');
+      }
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Register for DigiFarmHelp</h2>
+      
+      <div id="alertContainer"></div>
+      
+      <form id="registerForm" class="auth-form">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" required>
+        </div>
+        <div class="form-group">
+          <label for="role">I am a</label>
+          <select id="role" name="role" required>
+            <option value="farmer">Farmer</option>
+            <option value="labour">Labour</option>
+            <option value="labour_agency">Labour Agency</option>
+            <option value="service_provider">Service Provider</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="location_city">City</label>
+          <input type="text" id="location_city" name="location_city" placeholder="Enter your city">
+        </div>
+        <div class="form-group">
+          <label for="location_state">State</label>
+          <input type="text" id="location_state" name="location_state" placeholder="Enter your state">
+        </div>
+        <div class="form-group">
+          <label for="location_district">District</label>
+          <input type="text" id="location_district" name="location_district" placeholder="Enter your district">
+        </div>
+        <div class="form-group">
+          <label for="location_pincode">Pincode</label>
+          <input type="text" id="location_pincode" name="location_pincode" placeholder="Enter your pincode">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register</button>
+      </form>
+      <p class="auth-footer">Already have an account? <a href="/auth/login">Login here</a></p>
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // Register Form Handler with Success Message
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const alertContainer = document.getElementById('alertContainer');
+      const formData = new FormData(this);
+      
+      // Validate passwords match
+      if (formData.get('password') !== formData.get('confirmPassword')) {
+        alertContainer.innerHTML = '<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> Passwords do not match!</div>';
+        return;
+      }
+      
+      try {
+        const response = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.get('name'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            role: formData.get('role'),
+            location: {
+              city: formData.get('location_city'),
+              state: formData.get('location_state'),
+              district: formData.get('location_district'),
+              pincode: formData.get('location_pincode')
+            },
+            password: formData.get('password'),
+            confirmPassword: formData.get('confirmPassword')
+          })
+        });
+        
+        if (!response.ok) {
+          let errorData;
+          try {
+            errorData = await response.json();
+          } catch (e) {
+            errorData = { error: `HTTP ${response.status}: ${response.statusText}` };
+          }
+          throw new Error(errorData.error || 'Registration failed');
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Show success message
+          alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Registration successful! Redirecting...</div>';
+          
+          // Redirect after 1.5 seconds
+          setTimeout(() => {
+            window.location.href = data.redirect || '/';
+          }, 1500);
+        } else {
+          // Show error message
+          alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${data.error || 'Registration failed. Please try again.'}</div>`;
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> An error occurred: ${error.message || 'Please try again.'}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Farm Services</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Farm Services</h1>
+        <div class="filter-tabs">
+          <a href="/services" class="tab <%= serviceType === 'all' ? 'active' : '' %>">All</a>
+          <a href="/services?serviceType=borewell_digging" class="tab <%= serviceType === 'borewell_digging' ? 'active' : '' %>">Borewell Digging</a>
+          <a href="/services?serviceType=borewell_repair" class="tab <%= serviceType === 'borewell_repair' ? 'active' : '' %>">Borewell Repair</a>
+          <a href="/services?serviceType=cold_storage" class="tab <%= serviceType === 'cold_storage' ? 'active' : '' %>">Cold Storage</a>
+          <a href="/services?serviceType=equipment_rental" class="tab <%= serviceType === 'equipment_rental' ? 'active' : '' %>">Equipment Rental</a>
+        </div>
+        <% if (user) { %>
+          <a href="/services/register" class="btn btn-primary">Register Service</a>
+        <% } %>
+      </div>
+
+      <div class="services-grid">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="empty-state">
+            <p><%= error %></p>
+          </div>
+        <% } else if (services && services.length > 0) { %>
+          <% services.forEach(service => { %>
+            <% 
+              const provider = service.providerId || {};
+              const location = service.location || {};
+            %>
+            <div class="service-card">
+              <div class="service-header">
+                <h3><%= service.name || 'Unknown Service' %></h3>
+                <span class="service-type"><%= service.serviceType || 'N/A' %></span>
+              </div>
+              <div class="service-info">
+                <p><%= service.description || '' %></p>
+                <p><strong>Price:</strong> ₹<%= service.pricing || 0 %>/<%= service.unit || 'service' %></p>
+                <p><strong>Location:</strong> <%= location.city || '' %>, <%= location.state || '' %></p>
+                <p><strong>Availability:</strong> <span class="availability-<%= service.availability || 'available' %>"><%= service.availability || 'Available' %></span></p>
+                <% if (provider.name) { %>
+                  <p><strong>Provider:</strong> <%= provider.name %></p>
+                  <% if (provider.phone) { %>
+                    <p><strong>Contact:</strong> <%= provider.phone %></p>
+                  <% } %>
+                <% } %>
+              </div>
+              <button class="btn btn-primary btn-block" onclick="bookService('<%= provider.phone || '' %>', '<%= provider.name || '' %>', '<%= service.name || '' %>')">Book Service</button>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No services available in this category.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    function bookService(phone, name, serviceName) {
+      if (phone) {
+        alert(`Contact ${name || 'Provider'} for ${serviceName || 'Service'}: ${phone}`);
+      } else {
+        alert('Contact information not available');
+      }
+    }
+  </script>
+</body>
+</html>
+

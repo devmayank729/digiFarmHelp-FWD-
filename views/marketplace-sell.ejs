@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Sell Products</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Sell Your Products</h1>
+        <a href="/marketplace/buy" class="btn btn-secondary">View Buy Page</a>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="error-message" style="background: #ffebee; color: #c62828; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+          <i class="fas fa-exclamation-triangle"></i> <%= error %>
+        </div>
+      <% } %>
+
+      <div class="sell-options">
+        <div class="sell-option-card">
+          <div class="sell-icon"><i class="fas fa-seedling"></i></div>
+          <h3>Sell Crops</h3>
+          <p>List your harvested crops for sale</p>
+          <p class="seller-info"><i class="fas fa-info-circle"></i> Available for Farmers & Merchants</p>
+          <a href="/marketplace/crops/create" class="btn btn-primary">Sell Crops</a>
+        </div>
+
+        <div class="sell-option-card">
+          <div class="sell-icon"><i class="fas fa-cow"></i></div>
+          <h3>Sell Livestock</h3>
+          <p>List your livestock for sale</p>
+          <p class="seller-info"><i class="fas fa-info-circle"></i> Available for Farmers & Merchants</p>
+          <a href="/marketplace/livestock/create" class="btn btn-primary">Sell Livestock</a>
+        </div>
+
+        <div class="sell-option-card">
+          <div class="sell-icon"><i class="fas fa-box"></i></div>
+          <h3>Sell Products</h3>
+          <p>List seeds, fertilizers, or other products</p>
+          <p class="seller-info"><i class="fas fa-info-circle"></i> Available for Farmers & Merchants</p>
+          <a href="/marketplace/products/create" class="btn btn-primary">Sell Products</a>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top: 2rem; padding: 1.5rem; background: #f0f0f0; border-radius: 8px;">
+        <h3><i class="fas fa-info-circle"></i> Seller Information</h3>
+        <p><strong>Farmers & Merchants</strong> can sell:</p>
+        <ul>
+          <li>Crops and grains</li>
+          <li>Livestock (cows, buffalos, goats, sheep)</li>
+          <li>Seeds, fertilizers, and farming equipment</li>
+        </ul>
+        <p><strong>Listing Process:</strong></p>
+        <ul>
+          <li>Fill out the listing form with accurate details</li>
+          <li>Upload clear photos of your products</li>
+          <li>Set competitive prices based on market rates</li>
+          <li>Provide your contact information for buyers</li>
+          <li>All listings are reviewed before going live</li>
+        </ul>
+        <p><strong>Note:</strong> Company products (seeds, fertilizers, IoT devices) are managed by DigiFarmHelp administrators only.</p>
+      </div>
+
+      <% if (user) { %>
+        <div class="user-dashboard-link" style="margin-top: 2rem; text-align: center;">
+          <a href="/dashboard" class="btn btn-outline">
+            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+          </a>
+          <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+            View and manage your existing listings from your dashboard
+          </p>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+</body>
+</html>

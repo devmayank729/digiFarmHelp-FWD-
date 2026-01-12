@@ -1,0 +1,156 @@
+const express = require('express');
+const router = express.Router();
+const path = require('path');
+const bcrypt = require('bcryptjs');
+const { UserStorage } = require('../data/storage');
+const { isAuthenticated } = require('../middlewares/auth');
+
+// Login page - serve HTML
+router.get('/login', (req, res) => {
+  if (req.session.user) {
+    return res.redirect('/');
+  }
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'login.html'));
+});
+
+router.get('/login.html', (req, res) => {
+  if (req.session.user) {
+    return res.redirect('/');
+  }
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'login.html'));
+});
+
+// Register page - serve HTML
+router.get('/register', (req, res) => {
+  if (req.session.user) {
+    return res.redirect('/');
+  }
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'register.html'));
+});
+
+router.get('/register.html', (req, res) => {
+  if (req.session.user) {
+    return res.redirect('/');
+  }
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'register.html'));
+});
+
+// Login handler - return JSON
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    const user = await UserStorage.findByEmail(email);
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    req.session.user = {
+      id: user.id || user._id, // Use id (MySQL) or _id (for compatibility)
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      location_city: user.location_city,
+      location_state: user.location_state,
+      location_district: user.location_district,
+      location_pincode: user.location_pincode
+    };
+
+    // Redirect admin to admin dashboard, others to regular dashboard
+    const redirectUrl = user.role === 'admin' ? '/admin' : '/dashboard';
+    console.log('✅ User logged in:', user.email, 'Role:', user.role);
+    res.json({ success: true, redirect: redirectUrl });
+  } catch (error) {
+    console.error('❌ Login error:', error);
+    console.error('Error stack:', error.stack);
+    res.status(500).json({ error: 'An error occurred: ' + (error.message || 'Please try again.') });
+  }
+});
+
+// Register handler - return JSON
+router.post('/register', async (req, res) => {
+  try {
+    const { name, email, phone, password, confirmPassword, role } = req.body;
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ error: 'Passwords do not match' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const existingUser = await UserStorage.findByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ error: 'Email already registered' });
+    }
+
+    const user = await UserStorage.create({
+      name,
+      email,
+      phone,
+      password,
+      role: role || 'farmer',
+      location: req.body.location || {}
+    });
+
+    if (!user) {
+      return res.status(500).json({ error: 'Failed to create user account' });
+    }
+
+    req.session.user = {
+      id: user.id || user._id, // Use id (MySQL) or _id (for compatibility)
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      location_city: user.location_city,
+      location_state: user.location_state,
+      location_district: user.location_district,
+      location_pincode: user.location_pincode
+    };
+
+    console.log('✅ User registered successfully:', user.email);
+    res.json({ success: true, redirect: '/' });
+  } catch (error) {
+    console.error('❌ Registration error:', error);
+    console.error('Error stack:', error.stack);
+    res.status(500).json({ error: 'An error occurred: ' + (error.message || 'Please try again.') });
+  }
+});
+
+// Logout - GET route for direct navigation
+router.get('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error('Logout error:', err);
+    }
+    res.redirect('/');
+  });
+});
+
+// Logout - POST route for AJAX
+router.post('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error('Logout error:', err);
+      return res.status(500).json({ error: 'Logout failed' });
+    }
+    res.json({ success: true, redirect: '/' });
+  });
+});
+
+// User session API endpoint
+router.get('/user', (req, res) => {
+  res.json({
+    user: req.session.user || null,
+    currentTheme: req.session.theme || 'light'
+  });
+});
+
+module.exports = router;
+

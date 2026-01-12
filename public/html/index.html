@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+  <!-- Hero Carousel -->
+  <section class="hero-carousel">
+    <div class="carousel-container">
+      <div class="carousel-slide active">
+        <div class="carousel-content">
+          <div class="carousel-image" style="background-image: url('/images/picture1.jpg'); background-size: cover; background-position: center;">
+            <div class="carousel-overlay">
+              <h2>Smart Farming with IoT</h2>
+              <p>Monitor your farm in real-time with advanced IoT sensors and automated irrigation systems.</p>
+              <a href="/iot" class="btn btn-primary btn-large">Get Started</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="carousel-content">
+          <div class="carousel-image" style="background-image: url('/images/picture2.jpg'); background-size: cover; background-position: center;">
+            <div class="carousel-overlay">
+              <h2>Buy & Sell Crops and Products</h2>
+              <p>Connect directly with buyers and sellers. Get the best prices for your produce.</p>
+              <a href="/marketplace" class="btn btn-primary btn-large">Visit Marketplace</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="carousel-content">
+          <div class="carousel-image" style="background-image: url('/images/picture3.jpg'); background-size: cover; background-position: center;">
+            <div class="carousel-overlay">
+              <h2>Hire Labour & Farm Services</h2>
+              <p>Find skilled labour and professional farm services in your area.</p>
+              <a href="/labour" class="btn btn-primary btn-large">Hire Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="carousel-content">
+          <div class="carousel-image" style="background-image: url('/images/picture4.jpg'); background-size: cover; background-position: center;">
+            <div class="carousel-overlay">
+              <h2>Govt Schemes & KCC Loan Help</h2>
+              <p>Access government schemes and get assistance with KCC loan applications.</p>
+              <a href="/govt/schemes" class="btn btn-primary btn-large">Learn More</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-btn carousel-prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+      <button class="carousel-btn carousel-next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+      <div class="carousel-indicators">
+        <span class="indicator active" onclick="goToSlide(0)"></span>
+        <span class="indicator" onclick="goToSlide(1)"></span>
+        <span class="indicator" onclick="goToSlide(2)"></span>
+        <span class="indicator" onclick="goToSlide(3)"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Action Section -->
+  <section class="quick-actions">
+    <div class="container">
+      <h2 class="section-title">Quick Actions</h2>
+      <div class="action-grid">
+        <a href="/marketplace/products" class="action-card">
+          <div class="action-icon"><i class="fas fa-seedling"></i></div>
+          <h3>Buy Seeds/Fertilizer</h3>
+          <p>Quality seeds and fertilizers at best prices</p>
+        </a>
+        <a href="/marketplace/crops/create" class="action-card">
+          <div class="action-icon"><i class="fas fa-wheat-awn"></i></div>
+          <h3>Sell Crops</h3>
+          <p>List your produce and connect with buyers</p>
+        </a>
+        <a href="/labour" class="action-card">
+          <div class="action-icon"><i class="fas fa-hard-hat"></i></div>
+          <h3>Hire Labour</h3>
+          <p>Find skilled farm workers</p>
+        </a>
+        <a href="/iot" class="action-card">
+          <div class="action-icon"><i class="fas fa-satellite-dish"></i></div>
+          <h3>IoT Control</h3>
+          <p>Monitor and control your farm</p>
+        </a>
+        <a href="/weather" class="action-card">
+          <div class="action-icon"><i class="fas fa-cloud-sun"></i></div>
+          <h3>Weather Advisory</h3>
+          <p>Get weather updates and alerts</p>
+        </a>
+        <a href="/marketplace/livestock" class="action-card">
+          <div class="action-icon"><i class="fas fa-cow"></i></div>
+          <h3>Livestock Market</h3>
+          <p>Buy and sell livestock</p>
+        </a>
+        <a href="/govt/schemes" class="action-card">
+          <div class="action-icon"><i class="fas fa-landmark"></i></div>
+          <h3>Govt Schemes</h3>
+          <p>Explore government schemes</p>
+        </a>
+        <a href="/govt/kcc" class="action-card">
+          <div class="action-icon"><i class="fas fa-rupee-sign"></i></div>
+          <h3>KCC Help</h3>
+          <p>Get assistance with KCC loans</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust / About Section -->
+  <section class="about-section">
+    <div class="container">
+      <div class="about-content">
+        <h2>About DigiFarmHelp</h2>
+        <p>DigiFarmHelp is a comprehensive agri-tech platform designed to empower farmers with modern technology and solutions. We provide IoT-based farm monitoring, marketplace for buying and selling, labour services, and access to government schemes.</p>
+        <div class="features-grid">
+          <div class="feature-item">
+            <i class="fas fa-seedling"></i>
+            <h4>Smart Farming</h4>
+            <p>IoT sensors and automation for efficient farming</p>
+          </div>
+          <div class="feature-item">
+            <i class="fas fa-shopping-cart"></i>
+            <h4>Marketplace</h4>
+            <p>Direct connection between farmers and buyers</p>
+          </div>
+          <div class="feature-item">
+            <i class="fas fa-users"></i>
+            <h4>Services</h4>
+            <p>Access to skilled labour and farm services</p>
+          </div>
+          <div class="feature-item">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <h4>Government Support</h4>
+            <p>Easy access to schemes and financial assistance</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.carousel-slide');
+    const indicators = document.querySelectorAll('.indicator');
+
+    function showSlide(n) {
+      slides.forEach(slide => slide.classList.remove('active'));
+      indicators.forEach(ind => ind.classList.remove('active'));
+      
+      currentSlide = (n + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      indicators[currentSlide].classList.add('active');
+    }
+
+    function changeSlide(n) {
+      showSlide(currentSlide + n);
+    }
+
+    function goToSlide(n) {
+      showSlide(n);
+    }
+
+    // Auto-rotate carousel
+    setInterval(() => {
+      changeSlide(1);
+    }, 5000);
+  </script>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Livestock Market</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Livestock Market</h1>
+        <p>Buy and sell livestock - Cows, Buffalos, Goats, Sheep and more</p>
+
+        <div class="filter-tabs">
+          <a href="/marketplace/livestock" class="tab active">All</a>
+          <a href="/marketplace/livestock?animalType=cow" class="tab">Cows</a>
+          <a href="/marketplace/livestock?animalType=buffalo" class="tab">Buffalos</a>
+          <a href="/marketplace/livestock?animalType=goat" class="tab">Goats</a>
+          <a href="/marketplace/livestock?animalType=sheep" class="tab">Sheep</a>
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
+          <input type="text" id="searchInput" placeholder="Search livestock..." class="search-input" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; width: 250px;">
+          <button onclick="loadLivestock()" class="btn btn-sm">
+            <i class="fas fa-search"></i> Search
+          </button>
+          <a href="/marketplace/livestock/create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Sell Livestock
+          </a>
+        </div>
+      </div>
+
+      <div class="listings-grid" id="livestockGrid">
+        <div class="empty-state">Loading livestock...</div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    async function loadLivestock() {
+      const grid = document.getElementById('livestockGrid');
+      const searchInput = document.getElementById('searchInput');
+
+      try {
+        grid.innerHTML = '<div class="empty-state">Loading livestock...</div>';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const animalType = urlParams.get('animalType') || 'all';
+        const search = searchInput ? searchInput.value.trim() : '';
+
+        console.log('🔄 Loading livestock with:', { animalType, search });
+
+        const response = await fetch(`/marketplace/api/livestock?animalType=${animalType}&search=${encodeURIComponent(search)}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log('✅ Livestock data received:', data);
+
+        const livestock = data.livestock || [];
+        grid.innerHTML = '';
+
+        if (livestock.length === 0) {
+          grid.innerHTML = '<div class="empty-state">No livestock available in this category</div>';
+          return;
+        }
+
+        livestock.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'listing-card';
+
+          const ageDisplay = item.age ? `${item.age} ${item.ageUnit || 'months'}` : 'Age not specified';
+
+          card.innerHTML = `
+            <div class="listing-header">
+              <h3>${item.animalName || 'Unnamed Animal'}</h3>
+              <span class="price-badge">₹${item.price?.toLocaleString() || 'N/A'}</span>
+            </div>
+            <div class="listing-info">
+              <p><strong>Type:</strong> ${item.animalType || 'Not specified'}</p>
+              ${item.breed ? `<p><strong>Breed:</strong> ${item.breed}</p>` : ''}
+              <p><strong>Age:</strong> ${ageDisplay}</p>
+              ${item.quantity > 1 ? `<p><strong>Quantity:</strong> ${item.quantity}</p>` : ''}
+              ${item.healthStatus ? `<p><strong>Health:</strong> ${item.healthStatus}</p>` : ''}
+              ${item.location ? `<p><strong>Location:</strong> ${item.location}</p>` : ''}
+              ${item.sellerName ? `<p><strong>Seller:</strong> ${item.sellerName}</p>` : ''}
+              ${item.description ? `<p><strong>Description:</strong> ${item.description}</p>` : ''}
+            </div>
+            <div class="listing-actions">
+              <button class="btn btn-primary" onclick="contactSeller('${item.id}', '${item.sellerName || 'Seller'}')">
+                <i class="fas fa-phone"></i> Contact Seller
+              </button>
+              <button class="btn btn-secondary" onclick="viewDetails('${item.id}')">
+                <i class="fas fa-eye"></i> View Details
+              </button>
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error('❌ Error loading livestock:', error);
+        grid.innerHTML = '<div class="empty-state">Failed to load livestock. Please try again.</div>';
+      }
+    }
+
+    function contactSeller(livestockId, sellerName) {
+      // In a real app, this would open a contact modal or redirect to messaging
+      alert(`Contacting ${sellerName} for livestock ID: ${livestockId}\n\nThis feature will be implemented soon!`);
+    }
+
+    function viewDetails(livestockId) {
+      // In a real app, this would open a detailed view modal
+      alert(`Viewing details for livestock ID: ${livestockId}\n\nThis feature will be implemented soon!`);
+    }
+
+    // Load livestock on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadLivestock();
+
+      // Update active tab based on URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const animalType = urlParams.get('animalType') || 'all';
+
+      document.querySelectorAll('.filter-tabs .tab').forEach(tab => {
+        tab.classList.remove('active');
+        const tabType = tab.href.split('animalType=')[1] || 'all';
+        if (tabType === animalType) {
+          tab.classList.add('active');
+        }
+      });
+    });
+
+    // Search on Enter key
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        loadLivestock();
+      }
+    });
+  </script>
+</body>
+</html>
+              <button class="btn btn-primary">Contact Seller</button>
+            </div>
+          </div>
+
+        <div class="empty-state">
+          <p>No livestock listings available at this time.</p>
+        </div>
+      
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/marketplace.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - KCC Loan Application</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>KCC Loan Assistance - Karnataka</h1>
+        <p>Get help with your Kisan Credit Card (KCC) loan application. KCC provides credit facility up to ₹3 lakh at 4% interest rate for farmers in Karnataka.</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="error-message" style="background: #ffebee; color: #c62828; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+          <i class="fas fa-exclamation-triangle"></i> <%= error %>
+        </div>
+      <% } %>
+
+      <div class="info-box" style="background: #e8f5e9; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; border-left: 4px solid #2d5016;">
+        <h3 style="margin-top: 0; color: #2d5016;"><i class="fas fa-info-circle"></i> KCC Benefits in Karnataka</h3>
+        <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+          <li>Credit limit up to ₹3 lakh at subsidized interest rate of 4%</li>
+          <li>Flexible repayment options based on crop cycle</li>
+          <li>Interest subvention available for timely repayment</li>
+          <li>Crop insurance coverage included</li>
+          <li>Available at all nationalized banks, cooperative banks, and RRBs in Karnataka</li>
+          <li>Online application facility available through bank websites</li>
+        </ul>
+        <p style="margin-top: 1rem; margin-bottom: 0;"><strong>Contact:</strong> Nearest bank branch or Raitha Samparka Kendra (RSK) for assistance</p>
+      </div>
+
+      <div class="form-container">
+        <form id="kccForm" class="listing-form">
+          <div class="form-group">
+            <label for="farmerName">Farmer Name</label>
+            <input type="text" id="farmerName" name="farmerName" required>
+          </div>
+          <div class="form-group">
+            <label for="aadhaar">Aadhaar Number</label>
+            <input type="text" id="aadhaar" name="aadhaar" required pattern="[0-9]{12}">
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required>
+          </div>
+          <div class="form-group">
+            <label for="street">Street Address</label>
+            <input type="text" id="street" name="address[street]">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City</label>
+              <input type="text" id="city" name="address[city]">
+            </div>
+            <div class="form-group">
+              <label for="state">State</label>
+              <input type="text" id="state" name="address[state]">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="district">District</label>
+              <input type="text" id="district" name="address[district]">
+            </div>
+            <div class="form-group">
+              <label for="pincode">Pincode</label>
+              <input type="text" id="pincode" name="address[pincode]">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="landSize">Land Size (acres)</label>
+            <input type="number" id="landSize" name="landSize" step="0.1" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="accountNumber">Bank Account Number</label>
+            <input type="text" id="accountNumber" name="bankDetails[accountNumber]">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ifsc">IFSC Code</label>
+              <input type="text" id="ifsc" name="bankDetails[ifsc]">
+            </div>
+            <div class="form-group">
+              <label for="bankName">Bank Name</label>
+              <input type="text" id="bankName" name="bankDetails[bankName]">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="loanAmount">Requested Loan Amount (₹)</label>
+            <input type="number" id="loanAmount" name="loanAmount" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="purpose">Loan Purpose</label>
+            <textarea id="purpose" name="purpose" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Application</button>
+        </form>
+        <div class="form-footer">
+          <a href="/govt/kcc/status" class="btn btn-secondary">Check Application Status</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // KCC Form Handler with Success Message
+    document.getElementById('kccForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const data = {};
+
+      // Convert form data to object
+      for (let [key, value] of formData.entries()) {
+        if (key.includes('[')) {
+          // Handle nested objects like address[city]
+          const [parent, child] = key.replace(']', '').split('[');
+          if (!data[parent]) data[parent] = {};
+          data[parent][child] = value;
+        } else {
+          data[key] = value;
+        }
+      }
+
+      try {
+        const response = await fetch('/govt/kcc/apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.className = 'alert alert-success';
+          successMsg.innerHTML = '<i class="fas fa-check-circle"></i> KCC application submitted successfully! Your application ID: ' + (result.applicationId || 'Pending') + '. You will be contacted soon.';
+          this.parentNode.insertBefore(successMsg, this);
+
+          // Reset form
+          this.reset();
+
+          // Scroll to success message
+          successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          // Show error message
+          const errorMsg = document.createElement('div');
+          errorMsg.className = 'alert alert-error';
+          errorMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + (result.error || 'Application submission failed. Please try again.');
+          this.parentNode.insertBefore(errorMsg, this);
+        }
+      } catch (error) {
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'alert alert-error';
+        errorMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.';
+        this.parentNode.insertBefore(errorMsg, this);
+      }
+    });
+  </script>
+</body>
+</html>

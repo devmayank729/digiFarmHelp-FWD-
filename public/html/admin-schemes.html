@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Govt Schemes Management</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Government Schemes Management</h1>
+        <div>
+          <button class="btn btn-secondary" onclick="window.location.href='/admin'">Back to Dashboard</button>
+          <button class="btn btn-primary" onclick="showAddModal()" style="margin-left: 1rem;">
+            <i class="fas fa-plus"></i> Add Scheme
+          </button>
+        </div>
+      </div>
+
+      <div id="alertContainer"></div>
+
+      <div class="schemes-grid" id="schemesGrid">
+        <div class="empty-state">Loading schemes...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Scheme Modal -->
+  <div id="schemeModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 800px;">
+      <span class="close" onclick="closeSchemeModal()">&times;</span>
+      <h2 id="modalTitle">Add Government Scheme</h2>
+      <div id="alertContainerModal"></div>
+      <form id="schemeForm">
+        <input type="hidden" id="schemeId">
+        <div class="form-group">
+          <label for="schemeTitle">Title *</label>
+          <input type="text" id="schemeTitle" required>
+        </div>
+        <div class="form-group">
+          <label for="schemeDescription">Description</label>
+          <textarea id="schemeDescription" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="schemeEligibility">Eligibility</label>
+          <textarea id="schemeEligibility" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="schemeBenefits">Benefits</label>
+          <textarea id="schemeBenefits" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="schemeCategory">Category</label>
+          <select id="schemeCategory">
+            <option value="subsidy">Subsidy</option>
+            <option value="loan">Loan</option>
+            <option value="insurance">Insurance</option>
+            <option value="training">Training</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="schemeLink">Application Link</label>
+          <input type="url" id="schemeLink">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="schemeIsActive" checked>
+            Active
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Scheme</button>
+      </form>
+    </div>
+  </div>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    async function loadSchemes() {
+      try {
+        const response = await fetch('/admin/api/schemes');
+        const data = await response.json();
+        const schemes = data.schemes || [];
+        
+        const grid = document.getElementById('schemesGrid');
+        grid.innerHTML = '';
+        
+        if (schemes.length === 0) {
+          grid.innerHTML = '<div class="empty-state">No schemes. Add your first scheme!</div>';
+          return;
+        }
+        
+        schemes.forEach(scheme => {
+          const card = document.createElement('div');
+          card.className = 'scheme-card';
+          card.innerHTML = `
+            <div class="scheme-header">
+              <h3>${scheme.title}</h3>
+              <span class="badge badge-${scheme.isActive ? 'success' : 'secondary'}">
+                ${scheme.isActive ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+            <p class="scheme-category">${scheme.category || 'N/A'}</p>
+            <p class="scheme-description">${scheme.description || ''}</p>
+            <div class="scheme-actions">
+              <button class="btn btn-primary btn-sm" onclick="editScheme('${scheme._id}')">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteScheme('${scheme._id}', '${scheme.title}')">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (error) {
+        console.error('Error loading schemes:', error);
+        document.getElementById('schemesGrid').innerHTML = 
+          '<div class="empty-state">Error loading schemes</div>';
+      }
+    }
+
+    function showAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add Government Scheme';
+      document.getElementById('schemeForm').reset();
+      document.getElementById('schemeId').value = '';
+      document.getElementById('schemeIsActive').checked = true;
+      document.getElementById('schemeModal').style.display = 'block';
+    }
+
+    async function editScheme(schemeId) {
+      try {
+        const response = await fetch('/admin/api/schemes');
+        const data = await response.json();
+        const scheme = data.schemes.find(s => s._id === schemeId);
+        
+        if (!scheme) {
+          alert('Scheme not found');
+          return;
+        }
+        
+        document.getElementById('modalTitle').textContent = 'Edit Government Scheme';
+        document.getElementById('schemeId').value = scheme._id;
+        document.getElementById('schemeTitle').value = scheme.title || '';
+        document.getElementById('schemeDescription').value = scheme.description || '';
+        document.getElementById('schemeEligibility').value = scheme.eligibility || '';
+        document.getElementById('schemeBenefits').value = scheme.benefits || '';
+        document.getElementById('schemeCategory').value = scheme.category || 'other';
+        document.getElementById('schemeLink').value = scheme.applicationLink || '';
+        document.getElementById('schemeIsActive').checked = scheme.isActive !== false;
+        
+        document.getElementById('schemeModal').style.display = 'block';
+      } catch (error) {
+        console.error('Error loading scheme:', error);
+        alert('Failed to load scheme details');
+      }
+    }
+
+    function closeSchemeModal() {
+      document.getElementById('schemeModal').style.display = 'none';
+      document.getElementById('schemeForm').reset();
+      document.getElementById('alertContainerModal').innerHTML = '';
+    }
+
+    document.getElementById('schemeForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const schemeId = document.getElementById('schemeId').value;
+      const schemeData = {
+        title: document.getElementById('schemeTitle').value,
+        description: document.getElementById('schemeDescription').value,
+        eligibility: document.getElementById('schemeEligibility').value,
+        benefits: document.getElementById('schemeBenefits').value,
+        category: document.getElementById('schemeCategory').value,
+        applicationLink: document.getElementById('schemeLink').value,
+        isActive: document.getElementById('schemeIsActive').checked
+      };
+      
+      try {
+        let response;
+        if (schemeId) {
+          response = await fetch(`/admin/api/schemes/${schemeId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(schemeData)
+          });
+        } else {
+          response = await fetch('/admin/api/schemes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(schemeData)
+          });
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('alertContainerModal').innerHTML = 
+            '<div class="alert alert-success">Scheme saved successfully!</div>';
+          setTimeout(() => {
+            closeSchemeModal();
+            loadSchemes();
+            document.getElementById('alertContainer').innerHTML = 
+              '<div class="alert alert-success">Scheme saved successfully!</div>';
+          }, 1000);
+        } else {
+          document.getElementById('alertContainerModal').innerHTML = 
+            `<div class="alert alert-error">${data.error || 'Save failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error saving scheme:', error);
+        document.getElementById('alertContainerModal').innerHTML = 
+          '<div class="alert alert-error">An error occurred</div>';
+      }
+    });
+
+    async function deleteScheme(schemeId, schemeTitle) {
+      if (!confirm(`Are you sure you want to delete "${schemeTitle}"?`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/api/schemes/${schemeId}`, {
+          method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('alertContainer').innerHTML = 
+            '<div class="alert alert-success">Scheme deleted successfully!</div>';
+          loadSchemes();
+        } else {
+          document.getElementById('alertContainer').innerHTML = 
+            `<div class="alert alert-error">${data.error || 'Delete failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error deleting scheme:', error);
+        document.getElementById('alertContainer').innerHTML = 
+          '<div class="alert alert-error">An error occurred</div>';
+      }
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('schemeModal');
+      if (event.target === modal) {
+        closeSchemeModal();
+      }
+    }
+
+    loadSchemes();
+  </script>
+</body>
+</html>
+

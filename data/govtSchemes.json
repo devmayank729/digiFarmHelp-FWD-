@@ -1,0 +1,215 @@
+[
+  {
+    "_id": "mjychxwvqj46ij7exij",
+    "name": "Krishi Bhagya Scheme",
+    "description": "Karnataka government scheme for water conservation and farm pond construction. Provides financial assistance for building farm ponds, drip irrigation, and water management systems.",
+    "eligibility": "Farmers owning agricultural land in Karnataka, priority to small and marginal farmers",
+    "benefits": "Subsidy up to ₹50,000 for farm pond construction, 90% subsidy for drip irrigation systems",
+    "applicationProcess": "Apply at nearest Agriculture Department office or Raitha Samparka Kendra (RSK) with required documents",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Land Records (RTC)",
+      "Bank Account Details",
+      "Caste Certificate (if applicable)",
+      "Income Certificate"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "subsidy",
+    "link": "https://raitamitra.karnataka.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.975Z"
+  },
+  {
+    "_id": "mjychxww346vcj4rrck",
+    "name": "Kisan Credit Card (KCC) - Karnataka",
+    "description": "KCC provides credit facility to farmers for their cultivation needs, purchase of agricultural inputs, and other farm-related expenses. Interest subvention available.",
+    "eligibility": "Farmers with land ownership, tenant farmers, oral lessees, sharecroppers, and self-help groups",
+    "benefits": "Credit limit up to ₹3 lakh at 4% interest rate (with interest subvention), flexible repayment options, crop insurance coverage",
+    "applicationProcess": "Apply at nearest bank branch (Nationalized banks, Cooperative banks, Regional Rural Banks) with required documents. Online application also available through bank websites.",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Land Records (RTC/7/12)",
+      "Bank Account Statement",
+      "Passport Size Photos (2)",
+      "Income Certificate",
+      "Caste Certificate (if applicable)"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "loan",
+    "link": "https://www.rbi.org.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.976Z"
+  },
+  {
+    "_id": "mjychxwwgucd2ymq315",
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "description": "Crop insurance scheme providing financial support to farmers in case of crop loss due to natural calamities, pests, and diseases.",
+    "eligibility": "All farmers growing notified crops in Karnataka",
+    "benefits": "Premium: 2% for Kharif crops, 1.5% for Rabi crops, 5% for commercial/horticultural crops. Remaining premium paid by government. Coverage for yield loss and post-harvest losses.",
+    "applicationProcess": "Enroll during crop season at Common Service Centers (CSC), bank branches, or insurance company offices. Online enrollment available.",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Bank Account Details",
+      "Land Records (RTC)",
+      "Crop Details",
+      "Sowing Certificate"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "insurance",
+    "link": "https://pmfby.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.976Z"
+  },
+  {
+    "_id": "mjychxwxgqn8pzuhmic",
+    "name": "PM-KISAN Scheme",
+    "description": "Direct income support scheme providing ₹6,000 per year to all landholding farmers in three equal installments.",
+    "eligibility": "All landholding farmers in Karnataka (excluding institutional landholders)",
+    "benefits": "₹6,000 per year (₹2,000 per installment) directly transferred to bank account",
+    "applicationProcess": "Apply online at PM-KISAN portal (pmkisan.gov.in) or visit nearest Agriculture Department office",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Bank Account Details",
+      "Land Ownership Documents (RTC)",
+      "Mobile Number"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "subsidy",
+    "link": "https://pmkisan.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.977Z"
+  },
+  {
+    "_id": "mjychxwx1vqn87zfant",
+    "name": "Karnataka Raitha Suraksha Pradhan Mantri Fasal Bima Yojana",
+    "description": "State-specific crop insurance scheme providing comprehensive coverage for crop losses due to natural calamities, pests, and diseases.",
+    "eligibility": "All farmers in Karnataka growing notified crops",
+    "benefits": "Subsidized premium rates, coverage for yield loss, prevented sowing, post-harvest losses, and localized calamities",
+    "applicationProcess": "Apply at Raitha Samparka Kendra (RSK), Common Service Centers, or bank branches during enrollment period",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Land Records (RTC)",
+      "Bank Account Details",
+      "Crop Details",
+      "Sowing Certificate"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "insurance",
+    "link": "https://raitamitra.karnataka.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.977Z"
+  },
+  {
+    "_id": "mjychxwyv0l9hdi7t0r",
+    "name": "Karnataka State Organic Farming Policy",
+    "description": "Promotes organic farming practices through financial assistance, training, and certification support.",
+    "eligibility": "Farmers practicing or willing to practice organic farming in Karnataka",
+    "benefits": "Financial assistance for organic inputs, certification support, training programs, market linkages",
+    "applicationProcess": "Apply at District Agriculture Office or through Karnataka State Organic Farming Mission",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Land Records",
+      "Organic Farming Plan",
+      "Bank Account Details"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "subsidy",
+    "link": "https://raitamitra.karnataka.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.978Z"
+  },
+  {
+    "_id": "mjychxwyazcr84fbrk",
+    "name": "Karnataka Micro Irrigation Scheme",
+    "description": "Promotes water-efficient irrigation through drip and sprinkler systems with high subsidy rates.",
+    "eligibility": "Farmers with agricultural land in Karnataka",
+    "benefits": "90% subsidy for small and marginal farmers, 75% for other farmers. Maximum subsidy up to ₹1.5 lakh per hectare",
+    "applicationProcess": "Apply at District Agriculture Office or online through Karnataka Micro Irrigation portal",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Land Records (RTC)",
+      "Bank Account Details",
+      "Soil Test Report",
+      "Water Source Certificate"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "subsidy",
+    "link": "https://raitamitra.karnataka.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.978Z"
+  },
+  {
+    "_id": "mjychxwzxnm85jcb1",
+    "name": "Karnataka Seed Subsidy Scheme",
+    "description": "Provides quality seeds to farmers at subsidized rates to improve crop productivity.",
+    "eligibility": "All farmers in Karnataka",
+    "benefits": "50% subsidy on certified seeds, free seeds for certain crops, seed replacement support",
+    "applicationProcess": "Apply at Raitha Samparka Kendra (RSK) or District Agriculture Office before sowing season",
+    "documentsRequired": [
+      "Aadhaar Card",
+      "Land Records",
+      "Bank Account Details"
+    ],
+    "region": {
+      "states": [
+        "Karnataka"
+      ],
+      "districts": [
+        "All Districts"
+      ]
+    },
+    "category": "subsidy",
+    "link": "https://raitamitra.karnataka.gov.in",
+    "isActive": true,
+    "createdAt": "2026-01-03T13:35:16.979Z"
+  }
+]

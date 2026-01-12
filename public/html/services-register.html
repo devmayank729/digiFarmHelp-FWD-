@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Register Service</h1>
+    </div>
+
+    <div class="form-container">
+      <div id="alertContainer"></div>
+      <form id="serviceRegisterForm" class="listing-form">
+        <div class="form-group">
+          <label for="serviceType">Service Type</label>
+          <select id="serviceType" name="serviceType" required>
+            <option value="borewell_digging">Borewell Digging</option>
+            <option value="borewell_repair">Borewell Repair</option>
+            <option value="cold_storage">Cold Storage</option>
+            <option value="equipment_rental">Equipment Rental</option>
+            <option value="equipment_repair">Equipment Repair</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="name">Service Name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pricing">Pricing (₹)</label>
+          <input type="number" id="pricing" name="pricing" step="0.01" min="0" required>
+          <small>Note: Pricing is controlled by the platform</small>
+        </div>
+        <div class="form-group">
+          <label for="unit">Unit</label>
+          <input type="text" id="unit" name="unit" value="per service">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city">
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register Service</button>
+      </form>
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // Service Registration Form Handler
+    document.getElementById('serviceRegisterForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const alertContainer = document.getElementById('alertContainer');
+      const formData = new FormData(this);
+      
+      // Build service data object
+      const serviceData = {
+        serviceType: formData.get('serviceType'),
+        name: formData.get('name'),
+        description: formData.get('description'),
+        pricing: parseFloat(formData.get('pricing')) || 0,
+        unit: formData.get('unit') || 'per service',
+        location: {
+          city: formData.get('city') || '',
+          state: formData.get('state') || ''
+        }
+      };
+      
+      try {
+        alertContainer.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> Registering service...</div>';
+        
+        const response = await fetch('/services/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(serviceData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Service registered successfully! Redirecting...</div>';
+          setTimeout(() => {
+            window.location.href = data.redirect || '/services';
+          }, 1500);
+        } else {
+          alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${data.error || 'Registration failed. Please try again.'}</div>`;
+        }
+      } catch (error) {
+        console.error('Service registration error:', error);
+        alertContainer.innerHTML = '<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

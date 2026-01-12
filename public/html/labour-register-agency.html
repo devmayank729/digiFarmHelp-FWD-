@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Register Labour Agency</h1>
+    </div>
+
+    <div class="form-container">
+      <form action="/labour/agency/register" method="POST" class="listing-form">
+        <div class="form-group">
+          <label for="agencyName">Agency Name</label>
+          <input type="text" id="agencyName" name="agencyName" required>
+        </div>
+        <div class="form-group">
+          <label for="services">Services Offered</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="services" value="harvesting"> Harvesting</label>
+            <label><input type="checkbox" name="services" value="sowing"> Sowing</label>
+            <label><input type="checkbox" name="services" value="ploughing"> Ploughing</label>
+            <label><input type="checkbox" name="services" value="irrigation"> Irrigation</label>
+            <label><input type="checkbox" name="services" value="equipment_rental"> Equipment Rental</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="manpower">Manpower Available</label>
+          <input type="number" id="manpower" name="manpower" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="tools">Tools Available</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="tools" value="tractor"> Tractor</label>
+            <label><input type="checkbox" name="tools" value="harvester"> Harvester</label>
+            <label><input type="checkbox" name="tools" value="plough"> Plough</label>
+            <label><input type="checkbox" name="tools" value="irrigation_equipment"> Irrigation Equipment</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="states">Operation States (comma-separated)</label>
+          <input type="text" id="states" name="operationRegion[states]" placeholder="Karnataka, Maharashtra">
+        </div>
+        <div class="form-group">
+          <label for="contactPhone">Contact Phone</label>
+          <input type="tel" id="contactPhone" name="contact[phone]">
+        </div>
+        <div class="form-group">
+          <label for="contactEmail">Contact Email</label>
+          <input type="email" id="contactEmail" name="contact[email]">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register Agency</button>
+      </form>
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+</body>
+</html>

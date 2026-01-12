@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Labour Hiring</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Labour Hiring</h1>
+        <p>Find and hire agricultural workers for your farm needs</p>
+
+        <!-- Action buttons will be populated by JavaScript based on user role -->
+        <div id="action-buttons" class="action-buttons">
+          <!-- Buttons will be added here dynamically -->
+        </div>
+      </div>
+
+      <div class="labour-section">
+        <h2>Available Job Postings</h2>
+        <div class="labour-grid" id="jobs-grid">
+          <!-- Job cards will be populated by JavaScript -->
+          <div class="loading-state">
+            <p>Loading job postings...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/labour.js"></script>
+</body>
+</html>

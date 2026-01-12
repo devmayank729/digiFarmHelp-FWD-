@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Buy Products</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Buy Products</h1>
+        <div class="filter-tabs">
+          <a href="/marketplace/buy" class="tab active">All</a>
+          <a href="/marketplace/buy?category=seed" class="tab">Seeds</a>
+          <a href="/marketplace/buy?category=fertilizer" class="tab">Fertilizers</a>
+          <a href="/marketplace/buy?category=iot_device" class="tab">IoT Devices</a>
+          <a href="/marketplace/buy?category=crop" class="tab">Crops</a>
+        </div>
+        <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <select id="sellerTypeFilter" class="btn" onchange="loadProducts()">
+            <option value="all">All Sellers</option>
+            <option value="company">🏢 DigiFarmHelp (Company)</option>
+            <option value="farmer">👨‍🌾 Farmers</option>
+            <option value="merchant">🏪 Merchants</option>
+          </select>
+          <div style="font-size: 0.85rem; color: #888; display: none;" id="sellerTypesInfo">
+            <strong>Seller Types:</strong> 
+            <span class="badge badge-success">Company</span> = Direct from DigiFarmHelp (Home Delivery) | 
+            <span class="badge badge-primary">Farmer</span> = From Individual Farmers (Pickup) | 
+            <span class="badge badge-info">Merchant</span> = From Merchants (Pickup)
+          </div>
+          <button class="btn btn-sm" onclick="document.getElementById('sellerTypesInfo').style.display = document.getElementById('sellerTypesInfo').style.display === 'none' ? 'block' : 'none';" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;">
+            <i class="fas fa-info-circle"></i> Info
+          </button>
+        </div>
+      </div>
+
+      <div class="products-grid" id="productsGrid">
+        <div class="empty-state">Loading products...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 600px;">
+      <span class="close" onclick="closePaymentModal()">&times;</span>
+      <h2>Complete Purchase</h2>
+      <div id="paymentAlertContainer"></div>
+      <div id="paymentContent">
+        <!-- Payment form will be loaded here -->
+      </div>
+    </div>
+  </div>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    let currentPurchase = null;
+
+    async function loadProducts() {
+      const grid = document.getElementById('productsGrid');
+      if (!grid) {
+        console.error('Products grid not found');
+        return;
+      }
+      
+      try {
+        grid.innerHTML = '<div class="empty-state">Loading products...</div>';
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('category') || 'all';
+        const sellerType = document.getElementById('sellerTypeFilter')?.value || 'all';
+        
+        console.log('🔄 Loading products with category:', category, 'sellerType:', sellerType);
+        
+        // Add timeout to prevent hanging
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+        
+        let response;
+        try {
+          response = await fetch(`/marketplace/api/products?category=${category}&sellerType=${sellerType}`, {
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+        } catch (fetchError) {
+          clearTimeout(timeoutId);
+          if (fetchError.name === 'AbortError') {
+            throw new Error('Request timed out. Please check your connection and try again.');
+          }
+          throw fetchError;
+        }
+        
+        console.log('📡 Response status:', response.status, response.statusText);
+        
+        if (!response.ok) {
+          let errorText = '';
+          try {
+            errorText = await response.text();
+          } catch (e) {
+            errorText = `HTTP ${response.status}: ${response.statusText}`;
+          }
+          console.error('❌ API Error:', response.status, errorText);
+          throw new Error(`Failed to load products: ${response.status} - ${errorText}`);
+        }
+        
+        let data;
+        try {
+          data = await response.json();
+        } catch (jsonError) {
+          console.error('❌ JSON parse error:', jsonError);
+          throw new Error('Invalid response from server. Please try again.');
+        }
+        
+        console.log('✅ Products data received:', data);
+        
+        const products = data.products || [];
+        grid.innerHTML = '';
+        
+        if (products.length === 0) {
+          grid.innerHTML = '<div class="empty-state">No products available in this category</div>';
+          return;
+        }
+        
+        products.forEach(product => {
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          
+          // Check if product belongs to current user
+          const productId = product.id || product._id;
+          const sellerId = product.sellerId?.id || product.sellerId?._id || product.sellerId || product.farmerId?.id || product.farmerId?._id || product.farmerId;
+          const isOwnProduct = window.currentUserId && sellerId && (sellerId.toString() === window.currentUserId.toString());
+          
+          // Seller type badge with better segregation
+          let sellerBadge = '';
+          let deliveryInfo = '';
+          if (product.sellerType === 'company') {
+            sellerBadge = '<span class="badge badge-success"><i class="fas fa-building"></i> DigiFarmHelp (Company)</span>';
+            deliveryInfo = '<p class="info-text"><i class="fas fa-truck"></i> Home Delivery Available</p>';
+          } else if (product.sellerType === 'merchant') {
+            sellerBadge = '<span class="badge badge-info"><i class="fas fa-store"></i> Merchant</span>';
+            deliveryInfo = product.location_city ? `<p class="info-text"><i class="fas fa-hand-paper"></i> Pickup: ${product.location_city}, ${product.location_state || ''}</p>` : '';
+          } else {
+            sellerBadge = '<span class="badge badge-primary"><i class="fas fa-user"></i> Farmer</span>';
+            deliveryInfo = product.location_city ? `<p class="info-text"><i class="fas fa-hand-paper"></i> Pickup: ${product.location_city}, ${product.location_state || ''}</p>` : '';
+          }
+          
+          // Action button - Edit if own product, Buy if not
+          let actionButton = '';
+          if (isOwnProduct) {
+            actionButton = `<button class="btn btn-secondary btn-block" onclick="editProduct('${productId}', '${product.isCrop ? 'crop' : 'product'}')">
+              <i class="fas fa-edit"></i> Edit Listing
+            </button>`;
+          } else {
+            actionButton = `<button class="btn btn-primary btn-block" onclick="buyProduct('${productId}', '${product.name}', ${product.price}, ${product.quantity || 0}, '${product.unit || 'unit'}', '${product.sellerType || 'farmer'}', ${JSON.stringify(product).replace(/"/g, '&quot;')})">
+              <i class="fas fa-shopping-cart"></i> Buy Now
+            </button>`;
+          }
+          
+          card.innerHTML = `
+            <div class="product-header">
+              <h3>${product.name || 'Unknown Product'}</h3>
+              ${sellerBadge}
+            </div>
+            <div class="product-info">
+              <p class="product-category"><strong>Category:</strong> ${product.category || 'N/A'}</p>
+              <p class="product-description">${product.description || ''}</p>
+              <div class="product-price">
+                <span class="price">₹${product.price || 0}</span>
+                <span class="unit">/${product.unit || 'unit'}</span>
+              </div>
+              <p class="product-stock"><strong>Stock:</strong> ${product.quantity || 0} ${product.unit || 'units'}</p>
+              ${deliveryInfo}
+            </div>
+            <div class="product-actions">
+              ${actionButton}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (error) {
+        console.error('❌ Error loading products:', error);
+        const grid = document.getElementById('productsGrid');
+        if (grid) {
+          grid.innerHTML = `<div class="empty-state">
+            <p><i class="fas fa-exclamation-triangle"></i> Unable to load products</p>
+            <p style="font-size: 0.8rem; color: #999; margin-top: 0.5rem;">${error.message || 'An unexpected error occurred'}</p>
+            <button class="btn btn-primary" onclick="loadProducts()" style="margin-top: 1rem;">
+              <i class="fas fa-redo"></i> Retry
+            </button>
+          </div>`;
+        }
+      }
+    }
+
+    async function buyProduct(productId, productName, price, availableQuantity, unit, sellerType, productData) {
+      const quantity = prompt(`Enter quantity to buy (Available: ${availableQuantity} ${unit}):\nPrice: ₹${price}/${unit}`, '1');
+      
+      if (!quantity || isNaN(quantity) || parseFloat(quantity) <= 0) {
+        return;
+      }
+      
+      const qty = parseFloat(quantity);
+      if (qty > availableQuantity) {
+        alert(`Only ${availableQuantity} ${unit} available.`);
+        return;
+      }
+      
+      const totalPrice = qty * price;
+      const product = JSON.parse(productData.replace(/&quot;/g, '"'));
+      
+      // Use id field for database operations (convert _id to id if needed)
+      const dbProductId = product.id || product.productId || product.cropId || productId;
+      const dbCropId = product.isCrop ? dbProductId : null;
+      const dbProductIdForOrder = product.isCrop ? null : dbProductId;
+      
+      // Store purchase details
+      currentPurchase = {
+        productId: dbProductIdForOrder,
+        cropId: dbCropId,
+        productName,
+        quantity: qty,
+        unit,
+        price,
+        totalPrice,
+        sellerType,
+        product
+      };
+      
+      // Show payment modal
+      showPaymentModal();
+    }
+
+    async function showPaymentModal() {
+      const modal = document.getElementById('paymentModal');
+      const content = document.getElementById('paymentContent');
+      const purchase = currentPurchase;
+      
+      let addressSection = '';
+      let deliveryInfo = '';
+      
+      if (purchase.sellerType === 'company') {
+        // Company product - need delivery address
+        addressSection = `
+          <div class="form-group">
+            <label>Delivery Address *</label>
+            <input type="text" id="deliveryAddress" placeholder="Street Address" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <input type="text" id="deliveryCity" placeholder="City" required>
+            </div>
+            <div class="form-group">
+              <input type="text" id="deliveryState" placeholder="State" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <input type="text" id="deliveryPincode" placeholder="Pincode" required>
+            </div>
+            <div class="form-group">
+              <input type="tel" id="deliveryPhone" placeholder="Phone" required>
+            </div>
+          </div>
+        `;
+        deliveryInfo = '<p class="info-text"><i class="fas fa-truck"></i> Home delivery will be arranged</p>';
+      } else {
+        // Farmer/Merchant product - show seller address for pickup
+        const sellerLocation = purchase.product.location_city ? 
+          `${purchase.product.location_city}, ${purchase.product.location_state || ''}` : 
+          'Location not specified';
+        deliveryInfo = `
+          <div class="pickup-info">
+            <p class="info-text"><i class="fas fa-hand-paper"></i> Pickup Required</p>
+            <p><strong>Seller Location:</strong> ${sellerLocation}</p>
+            <p>You will need to collect the product from the seller's location.</p>
+          </div>
+        `;
+      }
+      
+      content.innerHTML = `
+        <div class="purchase-summary">
+          <h3>Purchase Summary</h3>
+          <p><strong>Product:</strong> ${purchase.productName}</p>
+          <p><strong>Quantity:</strong> ${purchase.quantity} ${purchase.unit}</p>
+          <p><strong>Price per ${purchase.unit}:</strong> ₹${purchase.price}</p>
+          <p><strong>Total Amount:</strong> ₹${purchase.totalPrice.toFixed(2)}</p>
+        </div>
+        ${addressSection}
+        ${deliveryInfo}
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="paymentMethod" class="form-control">
+            <option value="razorpay">Razorpay (Online Payment)</option>
+            <option value="cod">Cash on Delivery (COD)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="processPayment()">
+          <i class="fas fa-credit-card"></i> Proceed to Payment
+        </button>
+      `;
+      
+      modal.style.display = 'block';
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').style.display = 'none';
+      currentPurchase = null;
+    }
+
+    async function processPayment() {
+      const purchase = currentPurchase;
+      const paymentMethod = document.getElementById('paymentMethod').value;
+      const alertContainer = document.getElementById('paymentAlertContainer');
+      
+      // Validate delivery address for company products
+      if (purchase.sellerType === 'company') {
+        const address = document.getElementById('deliveryAddress').value;
+        const city = document.getElementById('deliveryCity').value;
+        const state = document.getElementById('deliveryState').value;
+        const pincode = document.getElementById('deliveryPincode').value;
+        const phone = document.getElementById('deliveryPhone').value;
+        
+        if (!address || !city || !state || !pincode || !phone) {
+          alertContainer.innerHTML = '<div class="alert alert-error">Please fill all delivery address fields</div>';
+          return;
+        }
+        
+        purchase.deliveryAddress = { address, city, state, pincode, phone };
+      }
+      
+      // Prepare order data
+      const orderData = {
+        productId: purchase.productId,
+        cropId: purchase.cropId,
+        productType: purchase.product.isCrop ? 'crop' : 'product',
+        productName: purchase.productName,
+        quantity: purchase.quantity,
+        unit: purchase.unit,
+        pricePerUnit: purchase.price,
+        totalAmount: purchase.totalPrice,
+        sellerType: purchase.sellerType,
+        sellerId: purchase.product.sellerId?.id || purchase.product.sellerId?._id || purchase.product.sellerId || purchase.product.farmerId?.id || purchase.product.farmerId?._id || purchase.product.farmerId || null,
+        deliveryAddress: purchase.deliveryAddress ? JSON.stringify(purchase.deliveryAddress) : null,
+        pickupLocation: purchase.sellerType !== 'company' ? 
+          `${purchase.product.location_city || ''}, ${purchase.product.location_state || ''}` : null,
+        paymentMethod: paymentMethod
+      };
+      
+      if (paymentMethod === 'razorpay') {
+        // Razorpay payment simulation
+        alertContainer.innerHTML = '<div class="alert alert-info">Processing payment...</div>';
+        
+        setTimeout(async () => {
+          try {
+            // Create order and update stock
+            const response = await fetch('/marketplace/api/orders', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ...orderData,
+                paymentStatus: 'completed',
+                orderStatus: 'confirmed'
+              })
+            });
+            
+            const result = await response.json();
+            
+            if (!response.ok) {
+              const errorText = await response.text();
+              console.error('Order API error:', response.status, errorText);
+              throw new Error(errorText || 'Order failed');
+            }
+            
+            const result = await response.json();
+            console.log('Order result:', result);
+            
+            if (result.success) {
+              alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Payment successful! Order placed.</div>';
+              setTimeout(() => {
+                alert('✅ Order placed successfully!\n\nOrder Details:\n' +
+                      `Product: ${purchase.productName}\n` +
+                      `Quantity: ${purchase.quantity} ${purchase.unit}\n` +
+                      `Total: ₹${purchase.totalPrice.toFixed(2)}\n` +
+                      `Order ID: ${result.orderId || 'N/A'}\n\n` +
+                      'You will receive a confirmation shortly.');
+                closePaymentModal();
+                loadProducts(); // Reload to show updated stock
+              }, 1500);
+            } else {
+              alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${result.error || 'Order failed'}</div>`;
+            }
+          } catch (error) {
+            console.error('Order error:', error);
+            alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> Failed to place order: ${error.message}</div>`;
+          }
+        }, 2000);
+        
+      } else {
+        // COD
+        try {
+          const response = await fetch('/marketplace/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...orderData,
+              paymentStatus: 'pending',
+              orderStatus: 'pending'
+            })
+          });
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Order API error:', response.status, errorText);
+            throw new Error(errorText || 'Order failed');
+          }
+          
+          const result = await response.json();
+          console.log('Order result:', result);
+          
+          if (result.success) {
+            alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Order placed! Cash on delivery selected.</div>';
+            setTimeout(() => {
+              alert('✅ Order placed successfully!\n\nOrder Details:\n' +
+                    `Product: ${purchase.productName}\n` +
+                    `Quantity: ${purchase.quantity} ${purchase.unit}\n` +
+                    `Total: ₹${purchase.totalPrice.toFixed(2)}\n` +
+                    `Payment: Cash on Delivery\n` +
+                    `Order ID: ${result.orderId || 'N/A'}\n\n` +
+                    'You will receive a confirmation shortly.');
+              closePaymentModal();
+              loadProducts(); // Reload to show updated stock
+            }, 1500);
+          } else {
+            alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${result.error || 'Order failed'}</div>`;
+          }
+        } catch (error) {
+          console.error('Order error:', error);
+          alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> Failed to place order: ${error.message}</div>`;
+        }
+      }
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('paymentModal');
+      if (event.target === modal) {
+        closePaymentModal();
+      }
+    }
+
+    // Get current user ID for ownership check
+    async function getCurrentUserId() {
+      try {
+        const response = await fetch('/api/user');
+        const data = await response.json();
+        if (data.user && data.user.id) {
+          window.currentUserId = data.user.id.toString();
+        }
+      } catch (error) {
+        console.error('Error getting user:', error);
+      }
+    }
+
+    function editProduct(productId, productType) {
+      // Redirect to create page - user can update their listing there
+      if (productType === 'crop') {
+        if (confirm('Edit crop listing? You will be redirected to the crop creation page where you can update your listing.')) {
+          window.location.href = `/marketplace/crops/create`;
+        }
+      } else {
+        if (confirm('Edit product listing? You will be redirected to create a new listing. Note: You may need to delete the old listing first from your dashboard.')) {
+          window.location.href = `/marketplace/sell`;
+        }
+      }
+    }
+
+    // Update filter tabs based on URL
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        console.log('🔄 DOMContentLoaded - Initializing marketplace buy page');
+        
+        // Get user ID first (but don't block on it)
+        try {
+          await getCurrentUserId();
+          console.log('✅ User ID loaded:', window.currentUserId);
+        } catch (err) {
+          console.warn('⚠️ Could not get user ID:', err);
+          window.currentUserId = null;
+        }
+        
+        // Update filter tabs
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('category') || 'all';
+        document.querySelectorAll('.filter-tabs .tab').forEach(tab => {
+          tab.classList.remove('active');
+          if (tab.href.includes(`category=${category}`) || (category === 'all' && tab.textContent.trim() === 'All')) {
+            tab.classList.add('active');
+          }
+        });
+        
+        // Small delay to ensure DOM is ready
+        setTimeout(() => {
+          console.log('🔄 Loading products...');
+          loadProducts();
+        }, 100);
+      } catch (error) {
+        console.error('❌ DOMContentLoaded error:', error);
+        // Still try to load products
+        setTimeout(() => loadProducts(), 100);
+      }
+    });
+    
+    // Also try loading if DOM is already loaded
+    if (document.readyState === 'loading') {
+      // DOM is still loading, wait for DOMContentLoaded
+    } else {
+      // DOM is already loaded, initialize immediately
+      console.log('🔄 DOM already loaded, initializing...');
+      (async () => {
+        try {
+          await getCurrentUserId();
+        } catch (err) {
+          window.currentUserId = null;
+        }
+        loadProducts();
+      })();
+    }
+  </script>
+</body>
+</html>

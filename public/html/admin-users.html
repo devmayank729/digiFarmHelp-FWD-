@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - User Management</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>User Management</h1>
+        <div>
+          <button class="btn btn-secondary" onclick="window.location.href='/admin'">Back to Dashboard</button>
+          <select id="roleFilter" class="btn" style="margin-left: 1rem;" onchange="loadUsers()">
+            <option value="all">All Roles</option>
+            <option value="farmer">Farmers</option>
+            <option value="labour">Labour</option>
+            <option value="labour_agency">Labour Agency</option>
+            <option value="service_provider">Service Provider</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="alertContainer"></div>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Location</th>
+              <th>Registered</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr>
+              <td colspan="8">Loading users...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Edit User Modal -->
+  <div id="editUserModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close" onclick="closeEditModal()">&times;</span>
+      <h2>Edit User</h2>
+      <div id="alertContainerModal"></div>
+      <form id="editUserForm">
+        <input type="hidden" id="editUserId">
+        <div class="form-group">
+          <label for="editName">Name</label>
+          <input type="text" id="editName" required>
+        </div>
+        <div class="form-group">
+          <label for="editEmail">Email</label>
+          <input type="email" id="editEmail" required>
+        </div>
+        <div class="form-group">
+          <label for="editPhone">Phone</label>
+          <input type="tel" id="editPhone">
+        </div>
+        <div class="form-group">
+          <label for="editRole">Role</label>
+          <select id="editRole" required>
+            <option value="farmer">Farmer</option>
+            <option value="labour">Labour</option>
+            <option value="labour_agency">Labour Agency</option>
+            <option value="service_provider">Service Provider</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editCity">City</label>
+          <input type="text" id="editCity">
+        </div>
+        <div class="form-group">
+          <label for="editState">State</label>
+          <input type="text" id="editState">
+        </div>
+        <div class="form-group">
+          <label for="editDistrict">District</label>
+          <input type="text" id="editDistrict">
+        </div>
+        <div class="form-group">
+          <label for="editPincode">Pincode</label>
+          <input type="text" id="editPincode">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="editIsVerified">
+            Verified
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Update User</button>
+      </form>
+    </div>
+  </div>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    let allUsers = [];
+
+    async function loadUsers() {
+      try {
+        const roleFilter = document.getElementById('roleFilter').value;
+        const response = await fetch('/admin/api/users');
+        const data = await response.json();
+        
+        allUsers = data.users || [];
+        
+        // Filter by role if not "all"
+        let filteredUsers = allUsers;
+        if (roleFilter !== 'all') {
+          filteredUsers = allUsers.filter(u => u.role === roleFilter);
+        }
+        
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+        
+        if (filteredUsers.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8">No users found</td></tr>';
+          return;
+        }
+        
+        filteredUsers.forEach(user => {
+          const row = document.createElement('tr');
+          const location = `${user.location_city || ''}, ${user.location_state || ''}`.trim().replace(/^,|,$/g, '') || 'Not set';
+          const roleBadge = getRoleBadge(user.role);
+          
+          row.innerHTML = `
+            <td>${user.name || 'N/A'}</td>
+            <td>${user.email || 'N/A'}</td>
+            <td>${user.phone || 'N/A'}</td>
+            <td>${roleBadge}</td>
+            <td>${location}</td>
+            <td>${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</td>
+            <td>${user.isVerified ? '<span class="badge badge-success">Verified</span>' : '<span class="badge badge-warning">Unverified</span>'}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="editUser('${user._id}')">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              ${user.role !== 'admin' ? `<button class="btn btn-sm btn-danger" onclick="deleteUser('${user._id}', '${user.name}')">
+                <i class="fas fa-trash"></i> Delete
+              </button>` : ''}
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        console.error('Error loading users:', error);
+        document.getElementById('usersTableBody').innerHTML = '<tr><td colspan="8">Error loading users</td></tr>';
+      }
+    }
+
+    function getRoleBadge(role) {
+      const badges = {
+        'farmer': '<span class="badge badge-info">Farmer</span>',
+        'labour': '<span class="badge badge-warning">Labour</span>',
+        'labour_agency': '<span class="badge badge-warning">Labour Agency</span>',
+        'service_provider': '<span class="badge badge-primary">Service Provider</span>',
+        'admin': '<span class="badge badge-danger">Admin</span>'
+      };
+      return badges[role] || role;
+    }
+
+    async function editUser(userId) {
+      try {
+        const response = await fetch(`/admin/api/users/${userId}`);
+        const data = await response.json();
+        const user = data.user;
+        
+        document.getElementById('editUserId').value = user._id;
+        document.getElementById('editName').value = user.name || '';
+        document.getElementById('editEmail').value = user.email || '';
+        document.getElementById('editPhone').value = user.phone || '';
+        document.getElementById('editRole').value = user.role || 'farmer';
+        document.getElementById('editCity').value = user.location_city || '';
+        document.getElementById('editState').value = user.location_state || '';
+        document.getElementById('editDistrict').value = user.location_district || '';
+        document.getElementById('editPincode').value = user.location_pincode || '';
+        document.getElementById('editIsVerified').checked = user.isVerified || false;
+        
+        document.getElementById('editUserModal').style.display = 'block';
+      } catch (error) {
+        console.error('Error loading user:', error);
+        alert('Failed to load user details');
+      }
+    }
+
+    function closeEditModal() {
+      document.getElementById('editUserModal').style.display = 'none';
+      document.getElementById('editUserForm').reset();
+    }
+
+    document.getElementById('editUserForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const userId = document.getElementById('editUserId').value;
+      const updates = {
+        name: document.getElementById('editName').value,
+        email: document.getElementById('editEmail').value,
+        phone: document.getElementById('editPhone').value,
+        role: document.getElementById('editRole').value,
+        location: {
+          city: document.getElementById('editCity').value,
+          state: document.getElementById('editState').value,
+          district: document.getElementById('editDistrict').value,
+          pincode: document.getElementById('editPincode').value
+        },
+        isVerified: document.getElementById('editIsVerified').checked
+      };
+      
+      try {
+        const response = await fetch(`/admin/api/users/${userId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updates)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('alertContainerModal').innerHTML = 
+            '<div class="alert alert-success">User updated successfully!</div>';
+          setTimeout(() => {
+            closeEditModal();
+            loadUsers();
+            document.getElementById('alertContainer').innerHTML = 
+              '<div class="alert alert-success">User updated successfully!</div>';
+          }, 1000);
+        } else {
+          document.getElementById('alertContainerModal').innerHTML = 
+            `<div class="alert alert-error">${data.error || 'Update failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error updating user:', error);
+        document.getElementById('alertContainerModal').innerHTML = 
+          '<div class="alert alert-error">An error occurred</div>';
+      }
+    });
+
+    async function deleteUser(userId, userName) {
+      if (!confirm(`Are you sure you want to delete user "${userName}"? This action cannot be undone.`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/api/users/${userId}`, {
+          method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('alertContainer').innerHTML = 
+            '<div class="alert alert-success">User deleted successfully!</div>';
+          loadUsers();
+        } else {
+          document.getElementById('alertContainer').innerHTML = 
+            `<div class="alert alert-error">${data.error || 'Delete failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error deleting user:', error);
+        document.getElementById('alertContainer').innerHTML = 
+          '<div class="alert alert-error">An error occurred</div>';
+      }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('editUserModal');
+      if (event.target === modal) {
+        closeEditModal();
+      }
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Products</h1>
+      <div class="filter-tabs">
+        <a href="/marketplace/products" class="tab ">All</a>
+        <a href="/marketplace/products?category=seed" class="tab ">Seeds</a>
+        <a href="/marketplace/products?category=fertilizer" class="tab ">Fertilizers</a>
+        <a href="/marketplace/products?category=iot_device" class="tab ">IoT Devices</a>
+        <a href="/marketplace/products?category=soil_testing" class="tab ">Soil Testing</a>
+      </div>
+    </div>
+
+    <div class="products-grid">
+
+          <div class="product-card">
+            <div class="product-image">
+              
+            </div>
+            <div class="product-info">
+              <h3></h3>
+              <p class="product-category"></p>
+              <p class="product-description"></p>
+              <div class="product-price">
+                <span class="price">₹</span>
+                <span class="unit">/</span>
+              </div>
+              <p class="product-stock">Stock:  </p>
+              <button class="btn btn-primary btn-block">Add to Cart</button>
+            </div>
+          </div>
+
+        <div class="empty-state">
+          <p>No products available in this category.</p>
+        </div>
+      
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/marketplace.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Company Products</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Company Products Management</h1>
+        <div>
+          <button class="btn btn-secondary" onclick="window.location.href='/admin'">Back to Dashboard</button>
+          <button class="btn btn-primary" onclick="showAddModal()" style="margin-left: 1rem;">
+            <i class="fas fa-plus"></i> Add Company Product
+          </button>
+        </div>
+      </div>
+
+      <div id="alertContainer"></div>
+
+      <div class="products-grid" id="productsGrid">
+        <div class="empty-state">Loading products...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Product Modal -->
+  <div id="productModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close" onclick="closeProductModal()">&times;</span>
+      <h2 id="modalTitle">Add Company Product</h2>
+      <div id="alertContainerModal"></div>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <div class="form-group">
+          <label for="productName">Product Name *</label>
+          <input type="text" id="productName" required>
+        </div>
+        <div class="form-group">
+          <label for="productCategory">Category *</label>
+          <select id="productCategory" required>
+            <option value="iot_device">IoT Device</option>
+            <option value="seed">Seed</option>
+            <option value="fertilizer">Fertilizer</option>
+            <option value="pesticide">Pesticide</option>
+            <option value="equipment">Equipment</option>
+            <option value="other">Other</option>
+          </select>
+          <small style="color: #666;">Note: Company cannot sell crops. Only IoT devices, seeds, fertilizers, etc.</small>
+        </div>
+        <div class="form-group">
+          <label for="productDescription">Description</label>
+          <textarea id="productDescription" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="productPrice">Price (₹) *</label>
+            <input type="number" id="productPrice" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="productQuantity">Quantity *</label>
+            <input type="number" id="productQuantity" min="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="productUnit">Unit</label>
+          <input type="text" id="productUnit" value="kg">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="productCity">City</label>
+            <input type="text" id="productCity">
+          </div>
+          <div class="form-group">
+            <label for="productState">State</label>
+            <input type="text" id="productState">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Product</button>
+      </form>
+    </div>
+  </div>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    async function loadProducts() {
+      try {
+        const response = await fetch('/admin/api/company-products');
+        const data = await response.json();
+        const products = data.products || [];
+        
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = '';
+        
+        if (products.length === 0) {
+          grid.innerHTML = '<div class="empty-state">No company products. Add your first product!</div>';
+          return;
+        }
+        
+        products.forEach(product => {
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          card.innerHTML = `
+            <div class="product-info">
+              <h3>${product.name}</h3>
+              <p class="product-category">${product.category || 'N/A'}</p>
+              <p class="product-description">${product.description || ''}</p>
+              <div class="product-price">
+                <span class="price">₹${product.price}</span>
+                <span class="unit">/${product.unit || 'unit'}</span>
+              </div>
+              <p class="product-stock">Stock: ${product.quantity || 0} ${product.unit || 'units'}</p>
+              <div class="product-actions">
+                <button class="btn btn-primary btn-sm" onclick="editProduct('${product._id}')">
+                  <i class="fas fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product._id}', '${product.name}')">
+                  <i class="fas fa-trash"></i> Delete
+                </button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (error) {
+        console.error('Error loading products:', error);
+        document.getElementById('productsGrid').innerHTML = 
+          '<div class="empty-state">Error loading products</div>';
+      }
+    }
+
+    function showAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add Company Product';
+      document.getElementById('productForm').reset();
+      document.getElementById('productId').value = '';
+      document.getElementById('productModal').style.display = 'block';
+    }
+
+    async function editProduct(productId) {
+      try {
+        const response = await fetch('/admin/api/company-products');
+        const data = await response.json();
+        const product = data.products.find(p => p._id === productId);
+        
+        if (!product) {
+          alert('Product not found');
+          return;
+        }
+        
+        document.getElementById('modalTitle').textContent = 'Edit Company Product';
+        document.getElementById('productId').value = product._id;
+        document.getElementById('productName').value = product.name || '';
+        document.getElementById('productCategory').value = product.category || 'other';
+        document.getElementById('productDescription').value = product.description || '';
+        document.getElementById('productPrice').value = product.price || 0;
+        document.getElementById('productQuantity').value = product.quantity || 0;
+        document.getElementById('productUnit').value = product.unit || 'kg';
+        document.getElementById('productCity').value = product.location_city || '';
+        document.getElementById('productState').value = product.location_state || '';
+        
+        document.getElementById('productModal').style.display = 'block';
+      } catch (error) {
+        console.error('Error loading product:', error);
+        alert('Failed to load product details');
+      }
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').style.display = 'none';
+      document.getElementById('productForm').reset();
+      document.getElementById('alertContainerModal').innerHTML = '';
+    }
+
+    document.getElementById('productForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const productId = document.getElementById('productId').value;
+      const productData = {
+        name: document.getElementById('productName').value,
+        category: document.getElementById('productCategory').value,
+        description: document.getElementById('productDescription').value,
+        price: parseFloat(document.getElementById('productPrice').value),
+        quantity: parseInt(document.getElementById('productQuantity').value),
+        unit: document.getElementById('productUnit').value,
+        location: {
+          city: document.getElementById('productCity').value,
+          state: document.getElementById('productState').value
+        }
+      };
+      
+      try {
+        let response;
+        if (productId) {
+          response = await fetch(`/admin/api/company-products/${productId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(productData)
+          });
+        } else {
+          response = await fetch('/admin/api/company-products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(productData)
+          });
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('alertContainerModal').innerHTML = 
+            '<div class="alert alert-success">Product saved successfully!</div>';
+          setTimeout(() => {
+            closeProductModal();
+            loadProducts();
+            document.getElementById('alertContainer').innerHTML = 
+              '<div class="alert alert-success">Product saved successfully!</div>';
+          }, 1000);
+        } else {
+          document.getElementById('alertContainerModal').innerHTML = 
+            `<div class="alert alert-error">${data.error || 'Save failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error saving product:', error);
+        document.getElementById('alertContainerModal').innerHTML = 
+          '<div class="alert alert-error">An error occurred</div>';
+      }
+    });
+
+    async function deleteProduct(productId, productName) {
+      if (!confirm(`Are you sure you want to delete "${productName}"?`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/api/company-products/${productId}`, {
+          method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('alertContainer').innerHTML = 
+            '<div class="alert alert-success">Product deleted successfully!</div>';
+          loadProducts();
+        } else {
+          document.getElementById('alertContainer').innerHTML = 
+            `<div class="alert alert-error">${data.error || 'Delete failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error deleting product:', error);
+        document.getElementById('alertContainer').innerHTML = 
+          '<div class="alert alert-error">An error occurred</div>';
+      }
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('productModal');
+      if (event.target === modal) {
+        closeProductModal();
+      }
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
+

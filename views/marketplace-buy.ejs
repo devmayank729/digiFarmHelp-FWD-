@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Buy Products</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Buy Products</h1>
+        <div class="filter-tabs">
+          <a href="/marketplace/buy" class="tab <%= category === 'all' ? 'active' : '' %>">All</a>
+          <a href="/marketplace/buy?category=seed" class="tab <%= category === 'seed' ? 'active' : '' %>">Seeds</a>
+          <a href="/marketplace/buy?category=fertilizer" class="tab <%= category === 'fertilizer' ? 'active' : '' %>">Fertilizers</a>
+          <a href="/marketplace/buy?category=iot_device" class="tab <%= category === 'iot_device' ? 'active' : '' %>">IoT Devices</a>
+          <a href="/marketplace/buy?category=crop" class="tab <%= category === 'crop' ? 'active' : '' %>">Crops</a>
+        </div>
+        <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <select id="sellerTypeFilter" class="btn" onchange="filterBySellerType()">
+            <option value="all" <%= sellerType === 'all' ? 'selected' : '' %>>All Sellers</option>
+            <option value="company" <%= sellerType === 'company' ? 'selected' : '' %>>🏢 DigiFarmHelp (Company)</option>
+            <option value="farmer" <%= sellerType === 'farmer' ? 'selected' : '' %>>👨‍🌾 Farmers</option>
+            <option value="merchant" <%= sellerType === 'merchant' ? 'selected' : '' %>>🏪 Merchants</option>
+          </select>
+          <div style="font-size: 0.85rem; color: #888; display: none;" id="sellerTypesInfo">
+            <strong>Seller Types:</strong>
+            <span class="badge badge-success">Company</span> = Direct from DigiFarmHelp (Home Delivery) |
+            <span class="badge badge-primary">Farmer</span> = From Individual Farmers (Pickup) |
+            <span class="badge badge-info">Merchant</span> = From Merchants (Pickup)
+          </div>
+          <button class="btn btn-sm" onclick="toggleSellerInfo()" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;">
+            <i class="fas fa-info-circle"></i> Info
+          </button>
+        </div>
+      </div>
+
+      <div class="products-grid">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="empty-state">
+            <p><%= error %></p>
+          </div>
+        <% } else if (products && products.length > 0) { %>
+          <% products.forEach(product => { %>
+            <%
+              const seller = product.addedBy || {};
+              const location = product.location || {};
+              const productId = product.id || product._id;
+              const sellerType = product.sellerType || 'farmer';
+              const sellerBadgeClass = sellerType === 'company' ? 'badge-success' :
+                                     sellerType === 'merchant' ? 'badge-info' : 'badge-primary';
+              const sellerIcon = sellerType === 'company' ? '🏢' :
+                                sellerType === 'merchant' ? '🏪' : '👨‍🌾';
+            %>
+            <div class="product-card">
+              <div class="product-header">
+                <h3><%= product.name || 'Unknown Product' %></h3>
+                <span class="price-badge">₹<%= product.price || 0 %></span>
+              </div>
+              <div class="product-info">
+                <p><strong>Category:</strong> <%= product.category || 'N/A' %></p>
+                <p><strong>Quantity:</strong> <%= product.quantity || 0 %> <%= product.unit || '' %></p>
+                <p><strong>Seller:</strong>
+                  <span class="badge <%= sellerBadgeClass %>">
+                    <%= sellerIcon %> <%= seller.name || 'Unknown' %>
+                  </span>
+                </p>
+                <% if (product.location_city || product.location_state) { %>
+                  <p><strong>Location:</strong> <%= product.location_city || '' %>, <%= product.location_state || '' %></p>
+                <% } %>
+                <% if (product.description) { %>
+                  <p><%= product.description %></p>
+                <% } %>
+              </div>
+              <div class="product-actions">
+                <% if (sellerType === 'company') { %>
+                  <button class="btn btn-success" onclick="buyProduct('<%= productId %>', '<%= product.name %>', <%= product.price || 0 %>)">
+                    <i class="fas fa-shopping-cart"></i> Buy Now (Home Delivery)
+                  </button>
+                <% } else { %>
+                  <button class="btn btn-primary" onclick="contactSeller('<%= seller.email || '' %>', '<%= seller.name || '' %>', '<%= productId %>')">
+                    <i class="fas fa-phone"></i> Contact Seller
+                  </button>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No products available in this category.</p>
+            <% if (category !== 'all') { %>
+              <a href="/marketplace/buy" class="btn btn-primary">View All Products</a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Complete Purchase</h3>
+        <span class="close" onclick="closePaymentModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div id="paymentForm">
+          <div class="form-group">
+            <label>Product: <span id="paymentProductName"></span></label>
+          </div>
+          <div class="form-group">
+            <label>Price: ₹<span id="paymentProductPrice"></span></label>
+          </div>
+          <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" min="1" value="1" onchange="updateTotal()">
+          </div>
+          <div class="form-group">
+            <label>Total: ₹<span id="paymentTotal">0</span></label>
+          </div>
+          <div class="form-group">
+            <label for="deliveryAddress">Delivery Address:</label>
+            <textarea id="deliveryAddress" rows="3" placeholder="Enter your delivery address" required></textarea>
+          </div>
+          <button type="button" class="btn btn-success" onclick="processPayment()">
+            <i class="fas fa-credit-card"></i> Pay Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-container"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    let currentProductId = null;
+
+    function filterBySellerType() {
+      const sellerType = document.getElementById('sellerTypeFilter').value;
+      const currentUrl = new URL(window.location);
+      if (sellerType === 'all') {
+        currentUrl.searchParams.delete('sellerType');
+      } else {
+        currentUrl.searchParams.set('sellerType', sellerType);
+      }
+      window.location.href = currentUrl.toString();
+    }
+
+    function toggleSellerInfo() {
+      const info = document.getElementById('sellerTypesInfo');
+      info.style.display = info.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function buyProduct(productId, productName, price) {
+      currentProductId = productId;
+      document.getElementById('paymentProductName').textContent = productName;
+      document.getElementById('paymentProductPrice').textContent = price;
+      updateTotal();
+      document.getElementById('paymentModal').style.display = 'block';
+    }
+
+    function updateTotal() {
+      const price = parseFloat(document.getElementById('paymentProductPrice').textContent) || 0;
+      const quantity = parseInt(document.getElementById('quantity').value) || 1;
+      const total = price * quantity;
+      document.getElementById('paymentTotal').textContent = total;
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').style.display = 'none';
+      currentProductId = null;
+    }
+
+    function processPayment() {
+      const quantity = document.getElementById('quantity').value;
+      const deliveryAddress = document.getElementById('deliveryAddress').value;
+
+      if (!deliveryAddress.trim()) {
+        alert('Please enter a delivery address');
+        return;
+      }
+
+      // Here you would typically send the payment data to your server
+      alert('Payment processing would happen here. Feature coming soon!');
+      closePaymentModal();
+    }
+
+    function contactSeller(email, name, productId) {
+      if (email) {
+        window.location.href = `mailto:${email}?subject=Interest in your product&body=Hi ${name}, I'm interested in buying your product.`;
+      } else {
+        alert(`Contact information for ${name || 'seller'} is not available.`);
+      }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('paymentModal');
+      if (event.target === modal) {
+        closePaymentModal();
+      }
+    }
+  </script>
+</body>
+</html>

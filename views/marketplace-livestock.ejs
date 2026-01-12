@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp - Livestock Market</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Livestock Market</h1>
+        <div class="filter-tabs">
+          <a href="/marketplace/livestock" class="tab <%= animalType === 'all' ? 'active' : '' %>">All</a>
+          <a href="/marketplace/livestock?animalType=cow" class="tab <%= animalType === 'cow' ? 'active' : '' %>">Cows</a>
+          <a href="/marketplace/livestock?animalType=buffalo" class="tab <%= animalType === 'buffalo' ? 'active' : '' %>">Buffalo</a>
+          <a href="/marketplace/livestock?animalType=goat" class="tab <%= animalType === 'goat' ? 'active' : '' %>">Goats</a>
+          <a href="/marketplace/livestock?animalType=sheep" class="tab <%= animalType === 'sheep' ? 'active' : '' %>">Sheep</a>
+        </div>
+        <% if (user) { %>
+          <a href="/marketplace/livestock/create" class="btn btn-primary">Sell Livestock</a>
+        <% } %>
+      </div>
+
+      <div class="listings-grid">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="empty-state">
+            <p><%= error %></p>
+          </div>
+        <% } else if (livestock && livestock.length > 0) { %>
+          <% livestock.forEach(item => { %>
+            <% 
+              const seller = item.sellerId || {};
+              const location = item.location || {};
+              const itemId = item.id || item._id;
+              const sellerId = seller.id || seller._id || (typeof seller === 'string' ? seller : null);
+              const currentUserId = user ? (user.id || user._id || '').toString() : '';
+              const isOwnListing = currentUserId && sellerId && (sellerId.toString() === currentUserId.toString());
+            %>
+            <div class="listing-card">
+              <div class="listing-header">
+                <h3><%= item.animalType || 'Unknown' %> - <%= item.breed || 'N/A' %></h3>
+                <span class="price-badge">₹<%= item.price || 0 %></span>
+              </div>
+              <div class="listing-info">
+                <p><strong>Breed:</strong> <%= item.breed || 'N/A' %></p>
+                <p><strong>Age:</strong> <%= item.age || 'N/A' %> years</p>
+                <p><strong>Quantity:</strong> <%= item.quantity || 0 %></p>
+                <p><strong>Price:</strong> ₹<%= item.price || 0 %></p>
+                <% if (item.milkProduction && item.milkProduction.perDay) { %>
+                  <p><strong>Milk Production:</strong> <%= item.milkProduction.perDay %> liters/day</p>
+                <% } %>
+                <p><strong>Location:</strong> <%= location.city || item.location_city || '' %>, <%= location.state || item.location_state || '' %></p>
+                <% if (seller.name) { %>
+                  <p><strong>Seller:</strong> <%= seller.name %></p>
+                  <p><strong>Contact:</strong> <%= seller.phone || 'N/A' %></p>
+                <% } %>
+                <% if (item.description) { %>
+                  <p><%= item.description %></p>
+                <% } %>
+              </div>
+              <div class="listing-actions">
+                <% if (isOwnListing) { %>
+                  <button class="btn btn-secondary" onclick="editLivestock('<%= itemId %>')">
+                    <i class="fas fa-edit"></i> Edit Listing
+                  </button>
+                <% } else { %>
+                  <button class="btn btn-primary" onclick="contactSeller('<%= seller.phone || '' %>', '<%= seller.name || '' %>')">Contact Seller</button>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No livestock listings available at this time.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    function contactSeller(phone, name) {
+      if (phone) {
+        window.location.href = `tel:${phone}`;
+      } else {
+        alert(`Contact information for ${name || 'seller'} is not available.`);
+      }
+    }
+    
+    function editLivestock(itemId) {
+      if (confirm('Edit livestock listing? You will be redirected to create a new listing. Note: You may need to delete the old listing first from your dashboard.')) {
+        window.location.href = `/marketplace/livestock/create?edit=${itemId}`;
+      }
+    }
+  </script>
+</body>
+</html>
+

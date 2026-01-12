@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Sell Your Crop</h1>
+    </div>
+
+    <div class="form-container">
+      <form action="/marketplace/crops/create" method="POST" class="listing-form">
+        <div class="form-group">
+          <label for="season">Season</label>
+          <select id="season" name="season" required>
+            <option value="">Select Season</option>
+            <option value="rabi">Rabi (Winter - Oct to Mar)</option>
+            <option value="kharif">Kharif (Monsoon - Jun to Oct)</option>
+            <option value="zaid">Zaid (Summer - Mar to Jun)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cropName">Crop Name</label>
+          <select id="cropName" name="cropName" required disabled>
+            <option value="">Select Season First</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cropType">Crop Type</label>
+          <select id="cropType" name="cropType" required>
+            <option value="cereal">Cereal</option>
+            <option value="pulse">Pulse</option>
+            <option value="vegetable">Vegetable</option>
+            <option value="fruit">Fruit</option>
+            <option value="spice">Spice</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" step="0.1" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="unit">Unit</label>
+            <select id="unit" name="unit">
+              <option value="kg">kg</option>
+              <option value="quintal">Quintal</option>
+              <option value="ton">Ton</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pricePerUnit">Price per Unit (₹)</label>
+          <input type="number" id="pricePerUnit" name="pricePerUnit" step="0.01" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="quality">Quality</label>
+          <select id="quality" name="quality">
+            <option value="organic">Organic</option>
+            <option value="premium">Premium</option>
+            <option value="standard">Standard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="buyerType">Preferred Buyer Type</label>
+          <select id="buyerType" name="buyerType">
+            <option value="farmer">Farmer</option>
+            <option value="merchant">Merchant</option>
+            <option value="govt">Government Channel</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="location[city]">
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="location[state]">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Listing</button>
+      </form>
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // Crop Selection Logic - Season Based
+    const cropDatabase = {
+      rabi: [
+        { name: 'Wheat', type: 'cereal' },
+        { name: 'Barley', type: 'cereal' },
+        { name: 'Mustard', type: 'oilseed' },
+        { name: 'Peas', type: 'pulse' },
+        { name: 'Gram (Chana)', type: 'pulse' },
+        { name: 'Lentil (Masoor)', type: 'pulse' },
+        { name: 'Potato', type: 'vegetable' },
+        { name: 'Onion', type: 'vegetable' },
+        { name: 'Garlic', type: 'vegetable' },
+        { name: 'Carrot', type: 'vegetable' },
+        { name: 'Cumin (Jeera)', type: 'spice' },
+        { name: 'Coriander', type: 'spice' }
+      ],
+      kharif: [
+        { name: 'Rice', type: 'cereal' },
+        { name: 'Maize (Corn)', type: 'cereal' },
+        { name: 'Bajra (Pearl Millet)', type: 'cereal' },
+        { name: 'Jowar (Sorghum)', type: 'cereal' },
+        { name: 'Cotton', type: 'fiber' },
+        { name: 'Sugarcane', type: 'cash' },
+        { name: 'Groundnut', type: 'oilseed' },
+        { name: 'Soybean', type: 'oilseed' },
+        { name: 'Tur (Pigeon Pea)', type: 'pulse' },
+        { name: 'Moong (Green Gram)', type: 'pulse' },
+        { name: 'Urad (Black Gram)', type: 'pulse' },
+        { name: 'Tomato', type: 'vegetable' },
+        { name: 'Okra (Bhindi)', type: 'vegetable' },
+        { name: 'Brinjal', type: 'vegetable' },
+        { name: 'Chilli', type: 'spice' },
+        { name: 'Turmeric', type: 'spice' }
+      ],
+      zaid: [
+        { name: 'Watermelon', type: 'fruit' },
+        { name: 'Muskmelon', type: 'fruit' },
+        { name: 'Cucumber', type: 'vegetable' },
+        { name: 'Bitter Gourd', type: 'vegetable' },
+        { name: 'Pumpkin', type: 'vegetable' },
+        { name: 'Moong (Green Gram)', type: 'pulse' },
+        { name: 'Sunflower', type: 'oilseed' },
+        { name: 'Fodder Crops', type: 'other' }
+      ]
+    };
+
+    // Season Selection Handler
+    document.getElementById('season').addEventListener('change', function() {
+      const season = this.value;
+      const cropSelect = document.getElementById('cropName');
+      const cropTypeSelect = document.getElementById('cropType');
+
+      // Clear previous options
+      cropSelect.innerHTML = '<option value="">Select Crop</option>';
+      
+      if (season && cropDatabase[season]) {
+        // Enable crop dropdown
+        cropSelect.disabled = false;
+        
+        // Populate crops based on season
+        cropDatabase[season].forEach(crop => {
+          const option = document.createElement('option');
+          option.value = crop.name;
+          option.textContent = crop.name;
+          option.dataset.type = crop.type;
+          cropSelect.appendChild(option);
+        });
+      } else {
+        cropSelect.disabled = true;
+        cropSelect.innerHTML = '<option value="">Select Season First</option>';
+      }
+    });
+
+    // Auto-update crop type when crop is selected
+    document.getElementById('cropName').addEventListener('change', function() {
+      const selectedOption = this.options[this.selectedIndex];
+      if (selectedOption.dataset.type) {
+        document.getElementById('cropType').value = selectedOption.dataset.type;
+      }
+    });
+
+    // Form Submission Handler
+    document.querySelector('.listing-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData.entries());
+      
+      // Handle nested location object
+      if (data['location[city]']) {
+        data.location = {
+          city: data['location[city]'],
+          state: data['location[state]']
+        };
+        delete data['location[city]'];
+        delete data['location[state]'];
+      }
+
+      try {
+        const response = await fetch('/marketplace/crops/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          window.location.href = result.redirect || '/marketplace/crops';
+        } else {
+          alert(result.error || 'Failed to create listing. Please try again.');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>

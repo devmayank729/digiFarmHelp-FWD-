@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "mjychxwsrnu53ctl26g",
+    "addedBy": "admin_1767434508951",
+    "name": "Urea Fertilizer",
+    "category": "fertilizer",
+    "price": 500,
+    "unit": "bag",
+    "stock": 50,
+    "description": "High quality urea fertilizer, 50kg bag",
+    "isApproved": false,
+    "createdAt": "2026-01-03T13:35:16.972Z"
+  },
+  {
+    "_id": "mjychxwt5vxz4ucw3zs",
+    "addedBy": "admin_1767434508951",
+    "name": "Wheat Seeds",
+    "category": "seeds",
+    "price": 2000,
+    "unit": "kg",
+    "stock": 100,
+    "description": "Certified wheat seeds, high yield variety",
+    "isApproved": false,
+    "createdAt": "2026-01-03T13:35:16.973Z"
+  },
+  {
+    "_id": "mjychxwuferptnjqf3n",
+    "addedBy": "admin_1767434508951",
+    "name": "Organic Pesticide",
+    "category": "pesticide",
+    "price": 800,
+    "unit": "liter",
+    "stock": 30,
+    "description": "Organic pesticide, safe for crops",
+    "isApproved": false,
+    "createdAt": "2026-01-03T13:35:16.974Z"
+  }
+]

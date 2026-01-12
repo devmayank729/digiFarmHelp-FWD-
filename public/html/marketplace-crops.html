@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Buy/Sell Crops</h1>
+      
+        <a href="/marketplace/crops/create" class="btn btn-primary">Sell Your Crop</a>
+      
+    </div>
+
+    <div class="listings-grid">
+
+          <div class="listing-card">
+            <div class="listing-header">
+              <h3></h3>
+              <span class="quality-badge quality-"></span>
+            </div>
+            <div class="listing-info">
+              <p><strong>Type:</strong> </p>
+              <p><strong>Quantity:</strong>  </p>
+              <p><strong>Price:</strong> ₹/</p>
+              <p><strong>Location:</strong> , </p>
+              
+                <p><strong>Seller:</strong> </p>
+                <p><strong>Contact:</strong> </p>
+              
+            </div>
+            <div class="listing-actions">
+              <button class="btn btn-primary">Contact Seller</button>
+            </div>
+          </div>
+
+        <div class="empty-state">
+          <p>No crop listings available at this time.</p>
+        </div>
+      
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/marketplace.js"></script>
+</body>
+</html>

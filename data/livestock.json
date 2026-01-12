@@ -1,0 +1,62 @@
+[
+  {
+    "_id": "mjychxwmjmpckiu2mb",
+    "sellerId": "admin_1767434508951",
+    "animalType": "Cow",
+    "breed": "Holstein Friesian",
+    "quantity": 2,
+    "age": 3,
+    "price": 50000,
+    "milkProduction": {
+      "perDay": 20
+    },
+    "location": {
+      "city": "Belgaum",
+      "state": "Karnataka",
+      "district": "Belagavi",
+      "pincode": "590001"
+    },
+    "description": "Healthy milch cows",
+    "isApproved": false,
+    "createdAt": "2026-01-03T13:35:16.966Z"
+  },
+  {
+    "_id": "mjychxwpotvwrgzvaud",
+    "sellerId": "admin_1767434508951",
+    "animalType": "Buffalo",
+    "breed": "Murrah",
+    "quantity": 1,
+    "age": 4,
+    "price": 60000,
+    "milkProduction": {
+      "perDay": 15
+    },
+    "location": {
+      "city": "Mangalore",
+      "state": "Karnataka",
+      "district": "Dakshina Kannada",
+      "pincode": "575001"
+    },
+    "description": "High milk yielding buffalo",
+    "isApproved": false,
+    "createdAt": "2026-01-03T13:35:16.969Z"
+  },
+  {
+    "_id": "mjychxwqamv7c2hcphm",
+    "sellerId": "admin_1767434508951",
+    "animalType": "Goat",
+    "breed": "Boer",
+    "quantity": 5,
+    "age": 1,
+    "price": 8000,
+    "location": {
+      "city": "Gulbarga",
+      "state": "Karnataka",
+      "district": "Kalaburagi",
+      "pincode": "585101"
+    },
+    "description": "Healthy goats for sale",
+    "isApproved": false,
+    "createdAt": "2026-01-03T13:35:16.970Z"
+  }
+]

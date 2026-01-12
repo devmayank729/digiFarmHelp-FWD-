@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Sell Livestock</h1>
+    </div>
+
+    <div class="form-container">
+      <div id="alertContainer"></div>
+      <form id="livestockCreateForm" class="listing-form">
+        <div class="form-group">
+          <label for="animalType">Animal Type</label>
+          <select id="animalType" name="animalType" required>
+            <option value="cow">Cow</option>
+            <option value="buffalo">Buffalo</option>
+            <option value="goat">Goat</option>
+            <option value="sheep">Sheep</option>
+            <option value="chicken">Chicken</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="breed">Breed</label>
+          <input type="text" id="breed" name="breed" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="age">Age (years)</label>
+            <input type="number" id="age" name="age" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="price">Price (₹)</label>
+            <input type="number" id="price" name="price" step="0.01" min="0" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="milkProductionPerDay">Milk Production (liters/day)</label>
+            <input type="number" id="milkProductionPerDay" name="milkProductionPerDay" step="0.1" min="0">
+          </div>
+          <div class="form-group">
+            <label for="lactationCount">Lactation Count</label>
+            <input type="number" id="lactationCount" name="lactationCount" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="lactationMonth">Lactation Month</label>
+          <input type="number" id="lactationMonth" name="lactationMonth" min="0" max="12">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city">
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Listing</button>
+      </form>
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // Livestock Registration Form Handler
+    document.getElementById('livestockCreateForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const alertContainer = document.getElementById('alertContainer');
+      const formData = new FormData(this);
+      
+      // Build livestock data object
+      const livestockData = {
+        animalType: formData.get('animalType'),
+        breed: formData.get('breed'),
+        age: parseInt(formData.get('age')) || 0,
+        price: parseFloat(formData.get('price')) || 0,
+        milkProductionPerDay: parseFloat(formData.get('milkProductionPerDay')) || 0,
+        lactationCount: parseInt(formData.get('lactationCount')) || 0,
+        lactationMonth: parseInt(formData.get('lactationMonth')) || 0,
+        description: formData.get('description') || '',
+        location: {
+          city: formData.get('city') || '',
+          state: formData.get('state') || ''
+        }
+      };
+      
+      try {
+        alertContainer.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> Creating livestock listing...</div>';
+        
+        const response = await fetch('/marketplace/livestock/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(livestockData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Livestock listing created successfully! Redirecting...</div>';
+          setTimeout(() => {
+            window.location.href = data.redirect || '/marketplace/livestock';
+          }, 1500);
+        } else {
+          alertContainer.innerHTML = `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${data.error || 'Creation failed. Please try again.'}</div>`;
+        }
+      } catch (error) {
+        console.error('Livestock creation error:', error);
+        alertContainer.innerHTML = '<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

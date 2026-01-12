@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Weather & Advisory</h1>
+      <div style="margin-top: 1rem;">
+        <input type="text" id="cityInput" placeholder="Enter city name (e.g., Bangalore)" style="padding: 0.5rem; margin-right: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        <button class="btn btn-primary" onclick="loadWeatherForCity()">Get Weather</button>
+      </div>
+      <div id="locationStatus" style="margin-top: 0.5rem; font-size: 0.9em; color: #666;">
+        <i class="fas fa-map-marker-alt"></i> Detecting your location...
+        <small style="display: block; margin-top: 0.25rem; color: #888; font-size: 0.8em;">
+          Note: Location access requires HTTPS or localhost. Grant permission when prompted by your browser.
+        </small>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <button class="btn btn-secondary btn-sm" onclick="getWeatherForUserLocation()" style="font-size: 0.8em; padding: 0.25rem 0.5rem;">
+          <i class="fas fa-sync-alt"></i> Retry Location
+        </button>
+      </div>
+    </div>
+
+    <div class="weather-section">
+      <div class="weather-card">
+        <h2>Current Weather</h2>
+        <div class="weather-info">
+          <div class="weather-main">
+            <div class="weather-icon">🌤️</div>
+            <div class="weather-temp">°C</div>
+            <div class="weather-condition"></div>
+          </div>
+          <div class="weather-details">
+            <div class="weather-item">
+              <span class="label">Humidity:</span>
+              <span class="value">%</span>
+            </div>
+            <div class="weather-item">
+              <span class="label">Rainfall:</span>
+              <span class="value"> mm</span>
+            </div>
+            <div class="weather-item">
+              <span class="label">Wind Speed:</span>
+              <span class="value"> km/h</span>
+            </div>
+            <div class="weather-item">
+              <span class="label">Region:</span>
+              <span class="value"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="advisories-section">
+        <h2>Advisories</h2>
+        <div class="advisories-grid">
+
+              <div class="advisory-card advisory-">
+                <div class="advisory-icon">
+                  
+                </div>
+                <div class="advisory-content">
+                  <h3></h3>
+                  <p></p>
+                  <span class="advisory-date"></span>
+                </div>
+              </div>
+
+            <p>No advisories at this time.</p>
+          
+        </div>
+      </div>
+
+      <div class="power-schedule-card">
+        <h2>Power Schedule</h2>
+        <div class="schedule-info">
+          <p><strong>Agricultural Power Supply Timings:</strong></p>
+          <ul>
+            <li>Morning: 6:00 AM - 10:00 AM</li>
+            <li>Evening: 6:00 PM - 10:00 PM</li>
+          </ul>
+          <p class="schedule-note">Plan your irrigation and farm operations accordingly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/weather.js"></script>
+</body>
+</html>

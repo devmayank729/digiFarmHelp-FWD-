@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-light" id="body">
+  <div id="news-strip-container"></div>
+  <div id="header-container"></div>
+  
+  <main class="main-content">
+
+  <div class="container">
+    <div class="page-header">
+      <h1>IoT Control Center</h1>
+      <button class="btn btn-primary" onclick="document.getElementById('deviceModal').style.display='block'">
+        <i class="fas fa-plus"></i> Register New Device
+      </button>
+    </div>
+
+    <div class="iot-grid" id="devices-container">
+
+          <div class="iot-device-card" data-device-id="" style="display: none;">
+            <div class="device-header">
+              <h3></h3>
+              <span class="device-status ">
+                
+              </span>
+            </div>
+            <div class="device-info">
+              <p><strong>Device ID:</strong> </p>
+              <p><strong>Type:</strong> </p>
+              <p><strong>Location:</strong> </p>
+            </div>
+            <div class="sensor-data">
+              <h4>Sensor Data</h4>
+              <div class="data-grid">
+                <div class="data-item">
+                  <span class="data-label">Temperature</span>
+                  <span class="data-value" id="temp-">°C</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Humidity</span>
+                  <span class="data-value" id="hum-">%</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Soil Moisture</span>
+                  <span class="data-value" id="moist-">%</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">pH Level</span>
+                  <span class="data-value" id="ph-"></span>
+                </div>
+              </div>
+            </div>
+            
+              <div class="pump-control">
+                <label class="switch">
+                  <input type="checkbox"  
+                    onchange="togglePump('', this.checked)">
+                  <span class="slider"></span>
+                </label>
+                <span>Pump: </span>
+              </div>
+            
+            <div class="automation-control">
+              <label class="switch">
+                <input type="checkbox" 
+                  onchange="toggleAutomation('', this.checked)">
+                <span class="slider"></span>
+              </label>
+              <span>Automation: </span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="updateDeviceData('')">
+              Refresh Data
+            </button>
+          </div>
+
+        <div class="empty-state">
+          <p>No devices registered yet. Register your first IoT device to get started.</p>
+        </div>
+      
+    </div>
+    </div>
+
+    <!-- Device Registration Modal -->
+    <div id="deviceModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="document.getElementById('deviceModal').style.display='none'">&times;</span>
+        <h2>Register New IoT Device</h2>
+        <form id="deviceForm">
+          <div class="form-group">
+            <label for="deviceName">Device Name</label>
+            <input type="text" id="deviceName" name="deviceName" required>
+          </div>
+          <div class="form-group">
+            <label for="deviceId">Device ID</label>
+            <input type="text" id="deviceId" name="deviceId" required>
+          </div>
+          <div class="form-group">
+            <label for="deviceType">Device Type</label>
+            <select id="deviceType" name="deviceType" required>
+              <option value="sensor">Sensor</option>
+              <option value="pump">Pump</option>
+              <option value="sprinkler">Sprinkler</option>
+              <option value="gateway">Gateway</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Register Device</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Load devices on page load
+      async function loadDevices() {
+        try {
+          const response = await fetch('/iot/api/devices');
+          const data = await response.json();
+          const container = document.getElementById('devices-container');
+          
+          if (data.devices && data.devices.length > 0) {
+            container.innerHTML = data.devices.map(device => `
+              <div class="iot-device-card" data-device-id="${device._id}">
+                <div class="device-header">
+                  <h3>${device.deviceName || 'N/A'}</h3>
+                  <span class="device-status ${device.isActive ? 'active' : 'inactive'}">
+                    ${device.isActive ? '● Active' : '○ Inactive'}
+                  </span>
+                </div>
+                <div class="device-info">
+                  <p><strong>Device ID:</strong> ${device.deviceId || 'N/A'}</p>
+                  <p><strong>Type:</strong> ${device.deviceType || 'N/A'}</p>
+                  <p><strong>Location:</strong> ${device.location || 'Not set'}</p>
+                </div>
+                <div class="sensor-data">
+                  <h4>Sensor Data</h4>
+                  <div class="data-grid">
+                    <div class="data-item">
+                      <span class="data-label">Temperature</span>
+                      <span class="data-value" id="temp-${device._id}">${device.sensorData?.temperature || 0}°C</span>
+                    </div>
+                    <div class="data-item">
+                      <span class="data-label">Humidity</span>
+                      <span class="data-value" id="hum-${device._id}">${device.sensorData?.humidity || 0}%</span>
+                    </div>
+                    <div class="data-item">
+                      <span class="data-label">Soil Moisture</span>
+                      <span class="data-value" id="moist-${device._id}">${device.sensorData?.soilMoisture || 0}%</span>
+                    </div>
+                    <div class="data-item">
+                      <span class="data-label">pH Level</span>
+                      <span class="data-value" id="ph-${device._id}">${device.sensorData?.phLevel || 0}</span>
+                    </div>
+                  </div>
+                </div>
+                ${device.deviceType === 'pump' ? `
+                  <div class="pump-control">
+                    <label class="switch">
+                      <input type="checkbox" ${device.pumpStatus ? 'checked' : ''} 
+                        onchange="togglePump('${device._id}', this.checked)">
+                      <span class="slider"></span>
+                    </label>
+                    <span>Pump: ${device.pumpStatus ? 'ON' : 'OFF'}</span>
+                    <a href="/iot-pump-remote.html?deviceId=${device._id}" class="btn btn-primary btn-sm" style="margin-left: 1rem;">
+                      <i class="fas fa-tv"></i> Remote View
+                    </a>
+                  </div>
+                ` : ''}
+                <div class="automation-control">
+                  <label class="switch">
+                    <input type="checkbox" ${device.automation?.enabled ? 'checked' : ''}
+                      onchange="toggleAutomation('${device._id}', this.checked)">
+                    <span class="slider"></span>
+                  </label>
+                  <span>Automation: ${device.automation?.enabled ? 'Enabled' : 'Disabled'}</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="updateDeviceData('${device._id}')">
+                  Refresh Data
+                </button>
+              </div>
+            `).join('');
+          } else {
+            container.innerHTML = '<div class="empty-state"><p>No devices registered yet. Register your first IoT device to get started.</p></div>';
+          }
+        } catch (error) {
+          console.error('Error loading devices:', error);
+          document.getElementById('devices-container').innerHTML = 
+            '<div class="empty-state"><p>Error loading devices. Please try again.</p></div>';
+        }
+      }
+      
+      loadDevices();
+      
+      // IoT Pump Control - Redirect to Remote View for better UX
+      function togglePump(deviceId, status) {
+        // Redirect to dedicated remote control page for impressive visual experience
+        window.location.href = `/iot-pump-remote.html?deviceId=${deviceId}`;
+      }
+
+      function toggleAutomation(deviceId, enabled) {
+        fetch(`/iot/toggle-automation/${deviceId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            loadDevices(); // Reload devices instead of full page reload
+          }
+        });
+      }
+
+      function updateDeviceData(deviceId) {
+        // Mock data update - in production, this would fetch from actual sensors
+        const mockData = {
+          temperature: Math.floor(Math.random() * 15) + 20,
+          humidity: Math.floor(Math.random() * 30) + 50,
+          soilMoisture: Math.floor(Math.random() * 40) + 30,
+          phLevel: (Math.random() * 2 + 6).toFixed(1)
+        };
+
+        fetch(`/iot/update-data/${deviceId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(mockData)
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById(`temp-${deviceId}`).textContent = mockData.temperature + '°C';
+            document.getElementById(`hum-${deviceId}`).textContent = mockData.humidity + '%';
+            document.getElementById(`moist-${deviceId}`).textContent = mockData.soilMoisture + '%';
+            document.getElementById(`ph-${deviceId}`).textContent = mockData.phLevel;
+          }
+        });
+      }
+
+      // Auto-refresh data every 30 seconds
+      setInterval(() => {
+        document.querySelectorAll('.iot-device-card').forEach(card => {
+          const deviceId = card.getAttribute('data-device-id');
+          if (deviceId) updateDeviceData(deviceId);
+        });
+      }, 30000);
+
+      // Device Registration Form Handler
+      document.getElementById('deviceForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const deviceData = {
+          deviceName: formData.get('deviceName'),
+          deviceId: formData.get('deviceId'),
+          deviceType: formData.get('deviceType'),
+          location: formData.get('location') || ''
+        };
+        
+        try {
+          const response = await fetch('/iot/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(deviceData)
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            document.getElementById('deviceModal').style.display = 'none';
+            this.reset();
+            loadDevices(); // Reload devices list
+          } else {
+            alert('Registration failed: ' + (data.error || 'Unknown error'));
+          }
+        } catch (error) {
+          console.error('Device registration error:', error);
+          alert('An error occurred. Please try again.');
+        }
+      });
+    </script>
+  </main>
+  
+  <div id="footer-container"></div>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/components.js"></script>
+</body>
+</html>

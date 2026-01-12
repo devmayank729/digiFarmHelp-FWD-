@@ -1,0 +1,104 @@
+[
+  {
+    "_id": "mjy5azhxy79a8iuven",
+    "farmerId": "admin_sample",
+    "cropName": "Wheat",
+    "cropType": "cereal",
+    "quantity": 500,
+    "unit": "kg",
+    "pricePerUnit": 25,
+    "quality": "premium",
+    "location": {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "district": "Bangalore Urban",
+      "pincode": "560001"
+    },
+    "description": "Premium quality wheat, freshly harvested",
+    "harvestDate": "2026-01-03T10:13:55.122Z",
+    "isApproved": false,
+    "isAvailable": true,
+    "createdAt": "2026-01-03T10:13:55.125Z"
+  },
+  {
+    "_id": "mjy5azhzkxjwg2pxko",
+    "farmerId": "admin_sample",
+    "cropName": "Rice",
+    "cropType": "cereal",
+    "quantity": 1000,
+    "unit": "kg",
+    "pricePerUnit": 30,
+    "quality": "organic",
+    "location": {
+      "city": "Mysore",
+      "state": "Karnataka",
+      "district": "Mysore",
+      "pincode": "570001"
+    },
+    "description": "Organic rice, chemical-free",
+    "harvestDate": "2026-01-03T10:13:55.124Z",
+    "isApproved": false,
+    "isAvailable": true,
+    "createdAt": "2026-01-03T10:13:55.127Z"
+  },
+  {
+    "_id": "mjy5azi2nvrdwbiy3ch",
+    "farmerId": "admin_sample",
+    "cropName": "Tomatoes",
+    "cropType": "vegetable",
+    "quantity": 200,
+    "unit": "kg",
+    "pricePerUnit": 40,
+    "quality": "premium",
+    "location": {
+      "city": "Hubli",
+      "state": "Karnataka",
+      "district": "Dharwad",
+      "pincode": "580001"
+    },
+    "description": "Fresh red tomatoes",
+    "harvestDate": "2026-01-03T10:13:55.124Z",
+    "isApproved": false,
+    "isAvailable": true,
+    "createdAt": "2026-01-03T10:13:55.130Z"
+  },
+  {
+    "_id": "mjy6yhvgp4n5rue30u",
+    "farmerId": "mjy4yvkx028s68crzsu5",
+    "cropName": "wheat",
+    "cropType": "cereal",
+    "quantity": 11,
+    "unit": "kg",
+    "pricePerUnit": 40,
+    "quality": "organic",
+    "buyerType": "farmer",
+    "location": {
+      "city": "banglore",
+      "state": "karnataka"
+    },
+    "description": "nice crops",
+    "isApproved": false,
+    "isAvailable": true,
+    "createdAt": "2026-01-03T11:00:11.644Z"
+  },
+  {
+    "_id": "mjycnh6smjmq6oas4z",
+    "farmerId": "mjy4yvkx028s68crzsu5",
+    "season": "rabi",
+    "cropName": "Gram (Chana)",
+    "cropType": "pulse",
+    "quantity": 25,
+    "unit": "kg",
+    "pricePerUnit": 200,
+    "quality": "premium",
+    "buyerType": "farmer",
+    "description": "nice crop ",
+    "location": {
+      "city": "banglore",
+      "state": "karnataka"
+    },
+    "isApproved": false,
+    "isAvailable": true,
+    "createdAt": "2026-01-03T13:39:35.236Z"
+  }
+]
