@@ -40,13 +40,15 @@
           <a href="/marketplace/livestock/create" class="btn btn-primary">Sell Livestock</a>
         </div>
 
+        <% if (user && user.role === 'admin') { %>
         <div class="sell-option-card">
           <div class="sell-icon"><i class="fas fa-box"></i></div>
           <h3>Sell Products</h3>
           <p>List seeds, fertilizers, or other products</p>
-          <p class="seller-info"><i class="fas fa-info-circle"></i> Available for Farmers & Merchants</p>
-          <a href="/marketplace/products/create" class="btn btn-primary">Sell Products</a>
+          <p class="seller-info"><i class="fas fa-info-circle"></i> Admin Only</p>
+          <a href="/marketplace/sell/create" class="btn btn-primary">Sell Products</a>
         </div>
+        <% } %>
       </div>
 
       <div class="info-box" style="margin-top: 2rem; padding: 1.5rem; background: #f0f0f0; border-radius: 8px;">

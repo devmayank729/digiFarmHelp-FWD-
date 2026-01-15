@@ -48,7 +48,24 @@
         <% } else if (products && products.length > 0) { %>
           <% products.forEach(product => { %>
             <%
-              const seller = product.addedBy || {};
+              // Handle both farmer (crops) and company sellers
+              let seller = {};
+              let sellerName = '';
+              let sellerEmail = '';
+              let sellerPhone = '';
+              
+              if (product.farmerId) {
+                seller = product.farmerId;
+                sellerName = product.farmerId.name || 'Unknown Farmer';
+                sellerEmail = product.farmerId.email || '';
+                sellerPhone = product.farmerId.phone || '';
+              } else if (product.addedBy) {
+                seller = product.addedBy;
+                sellerName = product.addedBy.name || 'Unknown Seller';
+                sellerEmail = product.addedBy.email || '';
+                sellerPhone = product.addedBy.phone || '';
+              }
+              
               const location = product.location || {};
               const productId = product.id || product._id;
               const sellerType = product.sellerType || 'farmer';
@@ -59,19 +76,19 @@
             %>
             <div class="product-card">
               <div class="product-header">
-                <h3><%= product.name || 'Unknown Product' %></h3>
-                <span class="price-badge">₹<%= product.price || 0 %></span>
+                <h3><%= product.name || product.cropName || 'Unknown Product' %></h3>
+                <span class="price-badge">₹<%= product.price || product.pricePerUnit || 0 %></span>
               </div>
               <div class="product-info">
-                <p><strong>Category:</strong> <%= product.category || 'N/A' %></p>
+                <p><strong>Category:</strong> <%= product.category || 'crop' %></p>
                 <p><strong>Quantity:</strong> <%= product.quantity || 0 %> <%= product.unit || '' %></p>
                 <p><strong>Seller:</strong>
                   <span class="badge <%= sellerBadgeClass %>">
-                    <%= sellerIcon %> <%= seller.name || 'Unknown' %>
+                    <%= sellerIcon %> <%= sellerName %>
                   </span>
                 </p>
-                <% if (product.location_city || product.location_state) { %>
-                  <p><strong>Location:</strong> <%= product.location_city || '' %>, <%= product.location_state || '' %></p>
+                <% if (product.location_city || product.location_state || product.location?.city || product.location?.state) { %>
+                  <p><strong>Location:</strong> <%= product.location_city || product.location?.city || '' %>, <%= product.location_state || product.location?.state || '' %></p>
                 <% } %>
                 <% if (product.description) { %>
                   <p><%= product.description %></p>
@@ -83,7 +100,7 @@
                     <i class="fas fa-shopping-cart"></i> Buy Now (Home Delivery)
                   </button>
                 <% } else { %>
-                  <button class="btn btn-primary" onclick="contactSeller('<%= seller.email || '' %>', '<%= seller.name || '' %>', '<%= productId %>')">
+                  <button class="btn btn-primary" onclick="contactSeller('<%= sellerEmail %>', '<%= sellerName %>', '<%= sellerPhone %>', '<%= productId %>')">
                     <i class="fas fa-phone"></i> Contact Seller
                   </button>
                 <% } %>
@@ -142,6 +159,7 @@
   <script src="/js/components.js"></script>
   <script>
     let currentProductId = null;
+    let currentProductPrice = null;
 
     function filterBySellerType() {
       const sellerType = document.getElementById('sellerTypeFilter').value;
@@ -161,8 +179,10 @@
 
     function buyProduct(productId, productName, price) {
       currentProductId = productId;
+      currentProductPrice = price;
       document.getElementById('paymentProductName').textContent = productName;
       document.getElementById('paymentProductPrice').textContent = price;
+      document.getElementById('quantity').value = 1;
       updateTotal();
       document.getElementById('paymentModal').style.display = 'block';
     }
@@ -171,7 +191,7 @@
       const price = parseFloat(document.getElementById('paymentProductPrice').textContent) || 0;
       const quantity = parseInt(document.getElementById('quantity').value) || 1;
       const total = price * quantity;
-      document.getElementById('paymentTotal').textContent = total;
+      document.getElementById('paymentTotal').textContent = total.toFixed(2);
     }
 
     function closePaymentModal() {
@@ -180,22 +200,78 @@
     }
 
     function processPayment() {
-      const quantity = document.getElementById('quantity').value;
+      const quantity = parseInt(document.getElementById('quantity').value);
       const deliveryAddress = document.getElementById('deliveryAddress').value;
+      const totalAmount = parseFloat(document.getElementById('paymentTotal').textContent);
 
       if (!deliveryAddress.trim()) {
         alert('Please enter a delivery address');
         return;
       }
 
-      // Here you would typically send the payment data to your server
-      alert('Payment processing would happen here. Feature coming soon!');
-      closePaymentModal();
+      if (quantity <= 0) {
+        alert('Please enter a valid quantity');
+        return;
+      }
+
+      // Simulate payment processing
+      const paymentBtn = event.target;
+      paymentBtn.disabled = true;
+      paymentBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+      // Send order to server
+      fetch('/marketplace/api/create-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          productId: currentProductId,
+          quantity: quantity,
+          totalAmount: totalAmount,
+          deliveryAddress: deliveryAddress,
+          paymentMethod: 'card',
+          paymentStatus: 'completed'
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('🎉 Order placed successfully!\n\nOrder ID: ' + data.orderId + '\nQuantity: ' + quantity + '\nTotal Amount: ₹' + totalAmount + '\n\nStock has been reduced by ' + quantity + ' units.');
+          closePaymentModal();
+          // Refresh page to show updated stock
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to create order'));
+          paymentBtn.disabled = false;
+          paymentBtn.innerHTML = '<i class="fas fa-credit-card"></i> Pay Now';
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while processing payment');
+        paymentBtn.disabled = false;
+        paymentBtn.innerHTML = '<i class="fas fa-credit-card"></i> Pay Now';
+      });
     }
 
-    function contactSeller(email, name, productId) {
-      if (email) {
-        window.location.href = `mailto:${email}?subject=Interest in your product&body=Hi ${name}, I'm interested in buying your product.`;
+    function contactSeller(email, name, phone, productId) {
+      if (email || phone) {
+        let message = '';
+        if (email && phone) {
+          message = `Contact ${name}:\n📧 Email: ${email}\n📞 Phone: ${phone}`;
+        } else if (email) {
+          message = `Contact ${name}:\n📧 Email: ${email}`;
+          if (phone) {
+            window.location.href = `mailto:${email}?subject=Interest in your product`;
+          }
+        } else if (phone) {
+          message = `Contact ${name}:\n📞 Phone: ${phone}`;
+        }
+        
+        if (message) {
+          alert(message);
+        }
       } else {
         alert(`Contact information for ${name || 'seller'} is not available.`);
       }

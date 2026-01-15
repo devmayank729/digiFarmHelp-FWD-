@@ -1,28 +1,58 @@
-<header class="navbar">
-  <div class="container">
+<header class="navbar" style="background: #4a7c2a; box-shadow: 0 4px 15px rgba(74, 124, 42, 0.3);">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;">
     <div class="nav-brand">
-      <a href="/">
-        <img src="/images/logo.png" alt="DigiFarmHelp" style="height: 40px; margin-right: 10px; vertical-align: middle;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
-        <h1 style="display: inline-block; margin: 0;">DigiFarmHelp</h1>
+      <a href="/" style="display: flex; align-items: center; text-decoration: none; color: white; gap: 10px;">
+        <img src="/images/logo.png" alt="DIGIFarmHelp" style="height: 40px; vertical-align: middle;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <h1 style="display: inline-block; margin: 0; font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: white;">DIGIFarmHelp</h1>
       </a>
     </div>
-    <nav class="nav-menu">
-      <a href="/" class="nav-link">Home</a>
-      <a href="/marketplace" class="nav-link">Marketplace</a>
-      <a href="/services" class="nav-link">Services</a>
-      <a href="/weather" class="nav-link">Weather</a>
-      <a href="/govt/schemes" class="nav-link">Govt Schemes</a>
-      <a href="/dashboard" class="nav-link" id="dashboard-link" style="display: none;">Dashboard</a>
-      <a href="/admin" class="nav-link" id="admin-link" style="display: none;">Admin Dashboard</a>
-      <a href="/auth/login" class="nav-link" id="login-link">LOGIN</a>
-      <a href="/auth/logout" class="nav-link" id="logout-link" style="display: none;">LOGOUT</a>
+    <nav class="nav-menu" style="display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; flex: 1;">
+      <a href="/" class="nav-link" style="color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">Home</a>
+      <a href="/services" class="nav-link" style="color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">Services</a>
+      <a href="/weather" class="nav-link" style="color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">Weather</a>
+      <a href="/govt/schemes" class="nav-link" style="color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">Govt Schemes</a>
+      <a href="/html/about.html" class="nav-link" style="color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">About</a>
+      <a href="/dashboard" class="nav-link" id="dashboard-link" style="display: none; color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">Dashboard</a>
+      <a href="/admin" class="nav-link" id="admin-link" style="display: none; color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 500; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">Admin</a>
+      <a href="/auth/login" class="nav-link" id="login-link" style="color: #4a7c2a; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 600; background: white; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">LOGIN</a>
+      <a href="/auth/logout" class="nav-link" id="logout-link" style="display: none; color: #4a7c2a; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-weight: 600; background: white; transition: all 0.3s ease; font-family: 'Inter', sans-serif;">LOGOUT</a>
     </nav>
-    <div class="nav-controls">
-      <label class="theme-toggle">
-        <input type="checkbox" id="themeToggle">
-        <span class="toggle-slider"></span>
-      </label>
-    </div>
   </div>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.15) !important;
+      transform: translateY(-2px);
+    }
+
+    #login-link:hover, #logout-link:hover {
+      background: #4a7c2a !important;
+      color: white !important;
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+      .nav-menu {
+        gap: 0 !important;
+      }
+
+      .nav-link {
+        padding: 6px 10px !important;
+        font-size: 0.9rem !important;
+      }
+
+      .nav-brand h1 {
+        font-size: 1.2rem !important;
+      }
+    }
+  </style>
 </header>
 

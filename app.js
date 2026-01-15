@@ -259,9 +259,12 @@ async function startServer() {
     console.log('✅ MySQL connection established');
 
     // API Routes (loaded after database connection)
+    console.log('📍 Registering API routes...');
     app.use('/api/auth', require('./routes/auth'));
     app.use('/api/dashboard', require('./routes/dashboard'));
-    app.use('/api/marketplace', require('./routes/marketplace'));
+    console.log('📍 About to register /api/marketplace');
+    app.use('/api/marketplace', require('./routes/marketplace-api'));
+    console.log('📍 Successfully registered /api/marketplace');
     app.use('/api/iot', require('./routes/iot'));
     app.use('/api/weather', require('./routes/weather'));
     app.use('/api/crop', require('./routes/crop'));
@@ -269,6 +272,7 @@ async function startServer() {
     app.use('/api/services', require('./routes/services'));
     app.use('/api/govt', require('./routes/govt'));
     app.use('/api/admin', require('./routes/admin'));
+    console.log('✅ All API routes registered successfully');
 
     // Theme toggle API
     app.post('/api/toggle-theme', (req, res) => {
@@ -330,7 +334,7 @@ async function startServer() {
     // Initialize default admin and sample data AFTER connection
     const { initDefaultAdmin, initSampleData } = require('./data/init');
     try {
-      // await initDefaultAdmin();
+      await initDefaultAdmin();
       // await initSampleData(); // Temporarily disabled
       console.log('✅ Default admin initialized (sample data skipped)');
     } catch (error) {

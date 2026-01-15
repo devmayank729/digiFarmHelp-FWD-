@@ -4,12 +4,13 @@
    ============================================ */
 
 :root {
-  /* Light Theme Colors */
-  --primary-green: #2d5016;
-  --primary-green-light: #4a7c2a;
-  --primary-green-dark: #1a5f1a;
-  --secondary-green: #5a9a3a;
-  --accent-green: #3d8b3d;
+  /* Uniform Green Theme */
+  --primary: #4a7c2a;
+  --primary-green: #4a7c2a;
+  --primary-green-light: #5a9a3a;
+  --primary-green-dark: #2d5016;
+  --secondary-green: #4a7c2a;
+  --accent-green: #4a7c2a;
   --earth-brown: #8b6f47;
   --earth-tan: #d4a574;
   
@@ -25,17 +26,6 @@
   --warning: #ffc107;
   --error: #dc3545;
   --info: #17a2b8;
-}
-
-[class*="theme-dark"] {
-  /* Dark Theme Colors */
-  --bg-primary: #1a1a1a;
-  --bg-secondary: #2d2d2d;
-  --bg-card: #2d2d2d;
-  --text-primary: #ffffff;
-  --text-secondary: #cccccc;
-  --border-color: #404040;
-  --shadow: rgba(0, 0, 0, 0.3);
 }
 
 * {
@@ -68,18 +58,6 @@ body::before {
     radial-gradient(circle at 40% 20%, rgba(61, 139, 61, 0.05) 0%, transparent 50%);
   pointer-events: none;
   z-index: 0;
-}
-
-body.theme-dark {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  background-attachment: fixed;
-}
-
-body.theme-dark::before {
-  background-image: 
-    radial-gradient(circle at 20% 50%, rgba(45, 80, 22, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(90, 154, 58, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 40% 20%, rgba(61, 139, 61, 0.1) 0%, transparent 50%);
 }
 
 .main-content {
@@ -144,10 +122,6 @@ body.theme-dark::before {
   100% {
     transform: translateX(-100%);
   }
-}
-
-body.theme-dark .news-strip {
-  background: linear-gradient(135deg, #1a5f1a 0%, #2d5016 100%);
 }
 
 /* ============================================

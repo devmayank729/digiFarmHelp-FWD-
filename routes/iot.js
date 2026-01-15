@@ -56,6 +56,45 @@ router.post('/register', isAuthenticated, async (req, res) => {
   }
 });
 
+// Register new device via /devices endpoint (for form handler)
+router.post('/devices', isAuthenticated, async (req, res) => {
+  try {
+    const { deviceName, deviceId, deviceType, location } = req.body;
+    
+    // Validation
+    if (!deviceName || !deviceId || !deviceType || !location) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'All fields are required: deviceName, deviceId, deviceType, location' 
+      });
+    }
+    
+    console.log('📝 Registering IoT device:', { deviceName, deviceId, deviceType, location });
+    
+    const device = await IoTDeviceStorage.create({
+      userId: req.session.user.id,
+      deviceName,
+      deviceId,
+      deviceType,
+      location,
+      status: 'active'
+    });
+
+    console.log('✅ IoT device registered:', device._id || device.id);
+    res.status(200).json({ 
+      success: true, 
+      message: 'Device registered successfully!',
+      data: device 
+    });
+  } catch (error) {
+    console.error('❌ Device registration error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Registration failed: ' + error.message 
+    });
+  }
+});
+
 // Update device data (mock)
 router.post('/update-data/:deviceId', isAuthenticated, async (req, res) => {
   try {

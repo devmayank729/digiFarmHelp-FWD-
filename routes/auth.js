@@ -152,5 +152,64 @@ router.get('/user', (req, res) => {
   });
 });
 
+// ============================================
+// Create Admin - Separate Route (Admin Only)
+// ============================================
+router.get('/create-admin', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'create-admin.html'));
+});
+
+router.post('/create-admin', async (req, res) => {
+  try {
+    const { name, email, phone, password, confirmPassword, adminSecret } = req.body;
+
+    // Verify admin secret (hardcoded for security - change in production)
+    const ADMIN_SECRET = process.env.ADMIN_SECRET || 'digifarmhelp-admin-secret-2024';
+    if (adminSecret !== ADMIN_SECRET) {
+      return res.status(403).json({ error: 'Invalid admin secret. Unauthorized access.' });
+    }
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Name, email, and password are required' });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ error: 'Passwords do not match' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const existingUser = await UserStorage.findByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ error: 'Email already registered' });
+    }
+
+    const admin = await UserStorage.create({
+      name,
+      email,
+      phone: phone || '0000000000',
+      password,
+      role: 'admin',
+      isVerified: true
+    });
+
+    if (!admin) {
+      return res.status(500).json({ error: 'Failed to create admin account' });
+    }
+
+    console.log('✅ Admin created successfully:', admin.email);
+    res.json({ 
+      success: true, 
+      message: 'Admin account created successfully',
+      email: admin.email
+    });
+  } catch (error) {
+    console.error('❌ Admin creation error:', error);
+    res.status(500).json({ error: 'An error occurred: ' + (error.message || 'Please try again.') });
+  }
+});
+
 module.exports = router;
 

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Project Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+        }
+
+        .about-header {
+            background: linear-gradient(135deg, #4a7c2a 0%, #2d5016 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(74, 124, 42, 0.2);
+        }
+
+        .about-header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .about-header p {
+            font-size: 1.1rem;
+            font-weight: 300;
+            opacity: 0.95;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            background: white;
+            margin: 40px 0;
+            padding: 50px 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+        .section:nth-child(5) { animation-delay: 0.5s; }
+
+        .section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            color: #4a7c2a;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #4a7c2a;
+            display: inline-block;
+        }
+
+        .section h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            color: #2d5016;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        .section p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .section ul {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .section li {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 10px;
+            line-height: 1.8;
+        }
+
+        .highlight {
+            color: #4a7c2a;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .tech-item {
+            background: linear-gradient(135deg, #f0f8e6 0%, #f5fff0 100%);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4a7c2a;
+            text-align: center;
+        }
+
+        .tech-item h4 {
+            color: #4a7c2a;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .tech-item p {
+            font-size: 0.95rem;
+            color: #666;
+            margin: 0;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .flow-number {
+            background: linear-gradient(135deg, #4a7c2a 0%, #2d5016 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 20px;
+            flex-shrink: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .flow-content h4 {
+            color: #4a7c2a;
+            margin-bottom: 5px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .flow-content p {
+            color: #666;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .future-item {
+            background: linear-gradient(135deg, #f0f8e6 0%, #f5fff0 100%);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #4a7c2a;
+        }
+
+        .future-item h4 {
+            color: #4a7c2a;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .future-item p {
+            color: #555;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .project-details {
+            background: linear-gradient(135deg, #4a7c2a 0%, #2d5016 100%);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 40px 0 40px 0;
+        }
+
+        .project-details h2 {
+            color: white;
+            border-bottom: 3px solid #5a9a3a;
+            display: inline-block;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .detail-item h3 {
+            color: #5a9a3a;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .detail-item p {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        footer {
+            background: #1a1a1a;
+            color: #999;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 60px;
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .accent-line {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .about-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .about-header p {
+                font-size: 1rem;
+            }
+
+            .section {
+                padding: 30px 20px;
+                margin: 25px 0;
+            }
+
+            .section h2 {
+                font-size: 1.5rem;
+            }
+
+            .section h3 {
+                font-size: 1.1rem;
+            }
+
+            .tech-stack {
+                grid-template-columns: 1fr;
+            }
+
+            .project-details {
+                padding: 30px 20px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="about-header">
+        <h1>Project Report</h1>
+        <p>Agricultural Technology Integration Platform</p>
+    </header>
+
+    <div class="container">
+        <!-- Problem Identification Section -->
+        <div class="section">
+            <h2>Problem Identification</h2>
+            <div class="accent-line"></div>
+            <p>
+                The agricultural sector faces significant challenges in the digital age. Farmers struggle with:
+            </p>
+            <ul>
+                <li><span class="highlight">Limited Access to Information:</span> Lack of centralized platforms for crop recommendations, weather updates, and market prices</li>
+                <li><span class="highlight">Labour Shortage:</span> Difficulty in finding reliable agricultural workforce and managing labour efficiently</li>
+                <li><span class="highlight">Livestock Management:</span> Absence of tools to track and manage livestock health and productivity</li>
+                <li><span class="highlight">Government Scheme Navigation:</span> Complex process to understand and apply for government agricultural schemes like KCC</li>
+                <li><span class="highlight">Marketplace Access:</span> Limited platform to directly buy/sell agricultural products and livestock without intermediaries</li>
+                <li><span class="highlight">IoT Integration Gap:</span> Lack of connectivity between smart farming devices and centralized management systems</li>
+            </ul>
+            <p style="margin-top: 20px;">
+                This project addresses these challenges by creating a comprehensive digital ecosystem that connects farmers, service providers, government agencies, and technology solutions into a single integrated platform.
+            </p>
+        </div>
+
+        <!-- Methodology & Architecture Section -->
+        <div class="section">
+            <h2>Methodology & Architecture</h2>
+            <div class="accent-line"></div>
+            
+            <h3>Development Approach</h3>
+            <p>
+                The project follows an iterative development methodology, utilizing modern web technologies to create a scalable, secure, and user-friendly platform. The architecture employs a Model-View-Controller (MVC) pattern for clean separation of concerns and maintainability.
+            </p>
+
+            <h3>Technology Stack</h3>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <h4>Backend Framework</h4>
+                    <p><span class="highlight">Node.js & Express.js</span> - For robust API development and server-side logic</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Database</h4>
+                    <p><span class="highlight">MySQL</span> - For relational data management and complex queries</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Frontend</h4>
+                    <p><span class="highlight">HTML5, CSS3, JavaScript</span> - For responsive and interactive user interfaces</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Authentication</h4>
+                    <p><span class="highlight">Session Management</span> - For secure user authentication</p>
+                </div>
+                <div class="tech-item">
+                    <h4>APIs & Integration</h4>
+                    <p><span class="highlight">RESTful APIs</span> - For seamless data communication</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Templating</h4>
+                    <p><span class="highlight">EJS</span> - For dynamic view rendering</p>
+                </div>
+            </div>
+
+            <h3>System Architecture</h3>
+            <p>
+                <strong>Presentation Layer:</strong> Responsive HTML/CSS/JavaScript interfaces for web access<br><br>
+                <strong>Application Layer:</strong> Express.js routes and controllers handling business logic, authentication, and data validation<br><br>
+                <strong>Data Layer:</strong> MySQL database with optimized schema for users, crops, livestock, labour, marketplaces, IoT devices, and government schemes<br><br>
+                <strong>Integration Layer:</strong> External APIs for weather data, crop recommendations, and IoT device connectivity
+            </p>
+        </div>
+
+        <!-- User Flow Section -->
+        <div class="section">
+            <h2>User Flow</h2>
+            <div class="accent-line"></div>
+            
+            <div class="flow-item">
+                <div class="flow-number">1</div>
+                <div class="flow-content">
+                    <h4>User Registration & Authentication</h4>
+                    <p>Users register with their credentials and role (Farmer, Laborer, Service Provider, etc.). Secure login with session-based authentication</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">2</div>
+                <div class="flow-content">
+                    <h4>Dashboard Access</h4>
+                    <p>Each user role receives a customized dashboard with relevant information and action items</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">3</div>
+                <div class="flow-content">
+                    <h4>Feature Utilization</h4>
+                    <p>Users access features like crop recommendations, marketplace listings, labour management, IoT controls, and government scheme applications</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">4</div>
+                <div class="flow-content">
+                    <h4>Transaction & Engagement</h4>
+                    <p>Farmers buy/sell products, hire labour, manage livestock, control IoT devices, and track scheme applications in real-time</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">5</div>
+                <div class="flow-content">
+                    <h4>Administrative Oversight</h4>
+                    <p>Administrators manage users, review applications, oversee marketplace transactions, and generate reports</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Future Scope Section -->
+        <div class="section">
+            <h2>Future Scope</h2>
+            <div class="accent-line"></div>
+            
+            <div class="future-item">
+                <h4>🔌 Advanced IoT Integration</h4>
+                <p>Expand IoT connectivity with real-time sensor data analytics, automated irrigation systems, and predictive maintenance alerts for farm equipment</p>
+            </div>
+
+            <div class="future-item">
+                <h4>📱 Mobile Application</h4>
+                <p>Develop native iOS and Android applications to extend platform accessibility to users with limited desktop access</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🤖 AI-Powered Recommendations</h4>
+                <p>Implement machine learning models for personalized crop recommendations, yield predictions, and market trend analysis</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🌍 Geolocation Features</h4>
+                <p>Add GPS-based services for finding nearby labourers, service providers, and local market prices with routing optimization</p>
+            </div>
+
+            <div class="future-item">
+                <h4>💰 Payment Gateway Integration</h4>
+                <p>Integrate secure payment solutions for marketplace transactions with support for multiple payment methods and digital wallets</p>
+            </div>
+
+            <div class="future-item">
+                <h4>📊 Advanced Analytics Dashboard</h4>
+                <p>Implement comprehensive business intelligence tools with custom reports, data visualization, and predictive analytics</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🌐 Blockchain Integration</h4>
+                <p>Explore blockchain technology for transparent supply chain tracking and secure transaction records</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🗣️ Multi-language Support</h4>
+                <p>Expand platform accessibility with support for regional languages, particularly focused on Indian agricultural sectors</p>
+            </div>
+        </div>
+
+        <!-- Project Details Section -->
+        <div class="project-details">
+            <h2>Project Details</h2>
+            <div class="accent-line"></div>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <h3>Project Title</h3>
+                    <p>DIGIFarmHelp</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Duration</h3>
+                    <p>6 Months (3rd Semester)</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Academic Year</h3>
+                    <p>2024-2025</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Team USN</h3>
+                    <p>1BM24CD030<br>1BM24CD032<br>1BM24CD036</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Institution</h3>
+                    <p>B.M.S College of Engineering</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Agricultural Technology Integration Platform. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+
+    <div class="container">
+        <!-- Problem Identification Section -->
+        <div class="section">
+            <h2>Problem Identification</h2>
+            <div class="accent-line"></div>
+            <p>
+                The agricultural sector faces significant challenges in the digital age. Farmers struggle with:
+            </p>
+            <ul>
+                <li><span class="highlight">Limited Access to Information:</span> Lack of centralized platforms for crop recommendations, weather updates, and market prices</li>
+                <li><span class="highlight">Labour Shortage:</span> Difficulty in finding reliable agricultural workforce and managing labour efficiently</li>
+                <li><span class="highlight">Livestock Management:</span> Absence of tools to track and manage livestock health and productivity</li>
+                <li><span class="highlight">Government Scheme Navigation:</span> Complex process to understand and apply for government agricultural schemes like KCC</li>
+                <li><span class="highlight">Marketplace Access:</span> Limited platform to directly buy/sell agricultural products and livestock without intermediaries</li>
+                <li><span class="highlight">IoT Integration Gap:</span> Lack of connectivity between smart farming devices and centralized management systems</li>
+            </ul>
+            <p style="margin-top: 20px;">
+                This project addresses these challenges by creating a comprehensive digital ecosystem that connects farmers, service providers, government agencies, and technology solutions into a single integrated platform.
+            </p>
+        </div>
+
+        <!-- Methodology & Architecture Section -->
+        <div class="section">
+            <h2>Methodology & Architecture</h2>
+            <div class="accent-line"></div>
+            
+            <h3>Development Approach</h3>
+            <p>
+                The project follows an iterative development methodology, utilizing modern web technologies to create a scalable, secure, and user-friendly platform. The architecture employs a Model-View-Controller (MVC) pattern for clean separation of concerns and maintainability.
+            </p>
+
+            <h3>Technology Stack</h3>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <h4>Backend Framework</h4>
+                    <p><span class="highlight">Node.js & Express.js</span> - For robust API development and server-side logic</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Database</h4>
+                    <p><span class="highlight">MySQL</span> - For relational data management and complex queries</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Frontend</h4>
+                    <p><span class="highlight">HTML5, CSS3, JavaScript</span> - For responsive and interactive user interfaces</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Authentication</h4>
+                    <p><span class="highlight">JWT & Session Management</span> - For secure user authentication</p>
+                </div>
+                <div class="tech-item">
+                    <h4>APIs & Integration</h4>
+                    <p><span class="highlight">RESTful APIs</span> - For seamless data communication</p>
+                </div>
+                <div class="tech-item">
+                    <h4>Templating</h4>
+                    <p><span class="highlight">EJS</span> - For dynamic view rendering</p>
+                </div>
+            </div>
+
+            <h3>System Architecture</h3>
+            <p>
+                <strong>Presentation Layer:</strong> Responsive HTML/CSS/JavaScript interfaces for web access<br><br>
+                <strong>Application Layer:</strong> Express.js routes and controllers handling business logic, authentication, and data validation<br><br>
+                <strong>Data Layer:</strong> MySQL database with optimized schema for users, crops, livestock, labour, marketplaces, IoT devices, and government schemes<br><br>
+                <strong>Integration Layer:</strong> External APIs for weather data, crop recommendations, and IoT device connectivity
+            </p>
+        </div>
+
+        <!-- User Flow Section -->
+        <div class="section">
+            <h2>User Flow</h2>
+            <div class="accent-line"></div>
+            
+            <div class="flow-item">
+                <div class="flow-number">1</div>
+                <div class="flow-content">
+                    <h4>User Registration & Authentication</h4>
+                    <p>Users register with their credentials and role (Farmer, Laborer, Service Provider, etc.). Secure login with JWT token-based authentication</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">2</div>
+                <div class="flow-content">
+                    <h4>Dashboard Access</h4>
+                    <p>Each user role receives a customized dashboard with relevant information and action items</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">3</div>
+                <div class="flow-content">
+                    <h4>Feature Utilization</h4>
+                    <p>Users access features like crop recommendations, marketplace listings, labour management, IoT controls, and government scheme applications</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">4</div>
+                <div class="flow-content">
+                    <h4>Transaction & Engagement</h4>
+                    <p>Farmers buy/sell products, hire labour, manage livestock, control IoT devices, and track scheme applications in real-time</p>
+                </div>
+            </div>
+
+            <div class="flow-item">
+                <div class="flow-number">5</div>
+                <div class="flow-content">
+                    <h4>Administrative Oversight</h4>
+                    <p>Administrators manage users, review applications, oversee marketplace transactions, and generate reports</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Future Scope Section -->
+        <div class="section">
+            <h2>Future Scope</h2>
+            <div class="accent-line"></div>
+            
+            <div class="future-item">
+                <h4>🔌 Advanced IoT Integration</h4>
+                <p>Expand IoT connectivity with real-time sensor data analytics, automated irrigation systems, and predictive maintenance alerts for farm equipment</p>
+            </div>
+
+            <div class="future-item">
+                <h4>📱 Mobile Application</h4>
+                <p>Develop native iOS and Android applications to extend platform accessibility to users with limited desktop access</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🤖 AI-Powered Recommendations</h4>
+                <p>Implement machine learning models for personalized crop recommendations, yield predictions, and market trend analysis</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🌍 Geolocation Features</h4>
+                <p>Add GPS-based services for finding nearby labourers, service providers, and local market prices with routing optimization</p>
+            </div>
+
+            <div class="future-item">
+                <h4>💰 Payment Gateway Integration</h4>
+                <p>Integrate secure payment solutions for marketplace transactions with support for multiple payment methods and digital wallets</p>
+            </div>
+
+            <div class="future-item">
+                <h4>📊 Advanced Analytics Dashboard</h4>
+                <p>Implement comprehensive business intelligence tools with custom reports, data visualization, and predictive analytics</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🌐 Blockchain Integration</h4>
+                <p>Explore blockchain technology for transparent supply chain tracking and secure transaction records</p>
+            </div>
+
+            <div class="future-item">
+                <h4>🗣️ Multi-language Support</h4>
+                <p>Expand platform accessibility with support for regional languages, particularly focused on Indian agricultural sectors</p>
+            </div>
+        </div>
+
+        <!-- Project Details Section -->
+        <div class="project-details">
+            <h2>Project Details</h2>
+            <div class="accent-line"></div>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <h3>Project Title</h3>
+                    <p>DIGIFarmHelp</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Duration</h3>
+                    <p>6 Months (3rd Semester)</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Academic Year</h3>
+                    <p>2024-2025</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Team USN</h3>
+                    <p>1BM24CD030<br>1BM24CD032<br>1BM24CD036</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Institution</h3>
+                    <p>B.M.S College of Engineering</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Agricultural Technology Integration Platform. All rights reserved.</p>
+    </footer>
+</body>
+</html>

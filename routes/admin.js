@@ -80,7 +80,7 @@ router.get('/api/products', isAuthenticated, isAdmin, async (req, res) => {
       return dateB - dateA;
     });
     
-    // Populate addedBy field (already populated by Mongoose populate, but ensure format)
+    // Format addedBy field (populated by MySQL JOIN in storage layer)
     products = products.map(p => {
       if (p.addedBy && typeof p.addedBy === 'object') {
         p.addedBy = { 
@@ -125,7 +125,7 @@ router.get('/api/crops', isAuthenticated, isAdmin, async (req, res) => {
       return dateB - dateA;
     });
     
-    // Populate farmerId field (already populated by Mongoose populate, but ensure format)
+    // Format farmerId field (populated by MySQL JOIN in storage layer)
     crops = crops.map(c => {
       if (c.farmerId && typeof c.farmerId === 'object') {
         c.farmerId = { 
@@ -170,7 +170,7 @@ router.get('/api/livestock', isAuthenticated, isAdmin, async (req, res) => {
       return dateB - dateA;
     });
     
-    // Populate sellerId field (already populated by Mongoose populate, but ensure format)
+    // Format sellerId field (populated by MySQL JOIN in storage layer)
     livestock = livestock.map(l => {
       if (l.sellerId && typeof l.sellerId === 'object') {
         l.sellerId = { 

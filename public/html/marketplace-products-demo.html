@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Marketplace - DIGIFarmHelp</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+    }
+
+    .marketplace-page {
+      padding: 30px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.5rem;
+      color: #6C2BD9;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      font-size: 1.1rem;
+      color: #666;
+    }
+
+    /* ============ Loading Spinner ============ */
+    #loading-spinner {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 20px;
+      gap: 15px;
+    }
+
+    #loading-spinner.active {
+      display: flex;
+    }
+
+    .spinner-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #e5e7eb;
+      border-top-color: #6C2BD9;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      color: #6C2BD9;
+      font-weight: 600;
+    }
+
+    /* ============ Error Message ============ */
+    #error-message {
+      display: none;
+      margin-bottom: 30px;
+    }
+
+    .error-alert {
+      background-color: #fee2e2;
+      color: #991b1b;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid #dc2626;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .error-alert i {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    /* ============ Controls Section ============ */
+    .marketplace-controls {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 15px;
+      align-items: end;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #6C2BD9;
+    }
+
+    .search-box button {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #6C2BD9 0%, #5A1FB3 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .search-box button:hover {
+      transform: translateY(-2px);
+    }
+
+    .category-filter {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      padding: 8px 16px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .category-btn:hover {
+      border-color: #6C2BD9;
+      color: #6C2BD9;
+    }
+
+    .category-btn.active {
+      background: #6C2BD9;
+      color: white;
+      border-color: #6C2BD9;
+    }
+
+    /* ============ Product Grid ============ */
+    #product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .product-image-wrapper {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+      background: #f0f0f0;
+    }
+
+    .product-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    .product-card:hover .product-image {
+      transform: scale(1.05);
+    }
+
+    .product-stock-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .product-stock-badge.in-stock {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .product-stock-badge.out-of-stock {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .product-info {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-name {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 10px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-meta {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .product-meta p {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .product-meta i {
+      color: #6C2BD9;
+      width: 16px;
+    }
+
+    .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 2px;
+    }
+
+    .stars i {
+      font-size: 0.9rem;
+    }
+
+    .rating-text {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .product-footer {
+      margin-top: auto;
+      margin-bottom: 12px;
+    }
+
+    .product-price {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #4a7c2a;
+    }
+
+    .product-quantity {
+      font-size: 0.85rem;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .btn-view-details {
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, #6C2BD9 0%, #5A1FB3 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-view-details:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(108, 43, 217, 0.3);
+    }
+
+    /* ============ Pagination ============ */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 40px;
+    }
+
+    .pagination button {
+      padding: 10px 20px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: #6C2BD9;
+      color: white;
+      border-color: #6C2BD9;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination .page-info {
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      font-weight: 600;
+      color: #666;
+    }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 768px) {
+      .marketplace-controls {
+        grid-template-columns: 1fr;
+      }
+
+      #product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .page-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .category-filter {
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body class="theme-light" id="body">
+  <div id="header-container"></div>
+
+  <main class="marketplace-page">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>🛒 Products</h1>
+      <p>Quality seeds, fertilizers, tools & equipment from trusted farmers</p>
+    </div>
+
+    <!-- Error Message Container -->
+    <div id="error-message"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="active">
+      <div class="spinner-container">
+        <div class="spinner"></div>
+        <span class="spinner-text">Loading products...</span>
+      </div>
+    </div>
+
+    <!-- Controls Section -->
+    <div class="marketplace-controls">
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="Search products..." 
+          onkeypress="if(event.key==='Enter') searchProducts(this.value)"
+        />
+        <button onclick="searchProducts(document.getElementById('search-input').value)">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+
+      <div class="category-filter">
+        <button class="category-btn active" onclick="filterByCategory('all')">All</button>
+        <button class="category-btn" onclick="filterByCategory('seeds')">Seeds</button>
+        <button class="category-btn" onclick="filterByCategory('fertilizers')">Fertilizers</button>
+        <button class="category-btn" onclick="filterByCategory('tools')">Tools</button>
+        <button class="category-btn" onclick="filterByCategory('equipment')">Equipment</button>
+      </div>
+
+      <button onclick="loadProducts()" style="padding: 10px 20px; background: linear-gradient(135deg, #4a7c2a 0%, #2d5016 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif;">
+        <i class="fas fa-redo"></i> Refresh
+      </button>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid"></div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button onclick="previousPage()">← Previous</button>
+      <div class="page-info">
+        <span id="page-number">Page 1</span>
+      </div>
+      <button onclick="nextPage()">Next →</button>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <!-- Import Scripts -->
+  <script src="/js/components.js"></script>
+  <script src="/js/marketplace-loader.js"></script>
+
+  <script>
+    // Update page number display on pagination
+    const originalLoadProducts = MarketplaceLoader.loadProducts.bind(MarketplaceLoader);
+    MarketplaceLoader.loadProducts = async function(endpoint, filters = {}) {
+      await originalLoadProducts(endpoint, filters);
+      document.getElementById('page-number').textContent = `Page ${this.currentPage + 1}`;
+    };
+  </script>
+</body>
+</html>

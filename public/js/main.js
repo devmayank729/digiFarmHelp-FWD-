@@ -4,34 +4,10 @@
 // ============================================
 
 // ============================================
-// Dark Mode / Light Mode Toggle Logic
-// Persistent using localStorage, no flickering
+// Global Utilities
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
-  const themeToggle = document.getElementById('themeToggle');
-  
-  // Load saved theme from localStorage immediately to prevent flickering
-  const savedTheme = localStorage.getItem('theme') || 'light';
-  document.body.className = `theme-${savedTheme}`;
-  if (themeToggle) {
-    themeToggle.checked = savedTheme === 'dark';
-  }
-
-  // Theme toggle handler
-  if (themeToggle) {
-    themeToggle.addEventListener('change', (e) => {
-      const theme = e.target.checked ? 'dark' : 'light';
-      document.body.className = `theme-${theme}`;
-      localStorage.setItem('theme', theme);
-      
-      // Sync with server (optional, for session persistence)
-      fetch('/api/toggle-theme', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ theme })
-      }).catch(err => console.error('Theme sync error:', err));
-    });
-  }
+  // Theme management removed - using uniform green theme
 });
 
 // ============================================

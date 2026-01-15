@@ -24,34 +24,69 @@ router.get('/buy', async (req, res) => {
 
     console.log('🔍 Buy page called with:', { category, sellerType, search, limit });
 
-    let query = { isApproved: true, isAvailable: true };
-    if (category && category !== 'all') {
-      query.category = category;
-    }
-    if (sellerType && sellerType !== 'all') {
-      query.sellerType = sellerType;
-    }
-    if (search) {
-      // For now, we'll handle search in the template
+    let allProducts = [];
+
+    // Fetch crops if category is 'crop' or 'all'
+    if (!category || category === 'all' || category === 'crop') {
+      try {
+        let cropQuery = { isApproved: true, isAvailable: true };
+        if (search) {
+          cropQuery.cropName = { $regex: search, $options: 'i' };
+        }
+        const crops = await CropListingStorage.find(cropQuery);
+        console.log(`🌾 Found ${crops.length} crops`);
+
+        const formattedCrops = crops.map(crop => ({
+          ...crop,
+          id: crop._id || crop.id,
+          name: crop.cropName,
+          category: 'crop',
+          price: crop.pricePerUnit,
+          sellerName: crop.farmerId?.name || 'Local Farmer',
+          sellerId: crop.farmerId?.id || crop.farmerId,
+          sellerType: 'farmer'
+        }));
+
+        allProducts = allProducts.concat(formattedCrops);
+      } catch (error) {
+        console.error('❌ Error fetching crops:', error);
+      }
     }
 
-    let products = await ProductStorage.find(query);
-    console.log(`Found ${products.length} products`);
+    // Fetch products if category is not 'crop' or 'all'
+    if (!category || category === 'all' || (category !== 'crop')) {
+      try {
+        let productQuery = { isApproved: true, isAvailable: true };
+        if (category && category !== 'all' && category !== 'crop') {
+          productQuery.category = category;
+        }
+        if (search) {
+          productQuery.name = { $regex: search, $options: 'i' };
+        }
 
-    // Format products for display
-    const formattedProducts = products.map(p => ({
-      ...p,
-      id: p._id || p.id,
-      sellerName: p.addedBy?.name || 'Unknown Seller',
-      sellerType: p.sellerType || 'farmer'
-    }));
+        const products = await ProductStorage.find(productQuery);
+        console.log(`📦 Found ${products.length} products`);
 
-    // Sort by price (optional)
-    formattedProducts.sort((a, b) => a.price - b.price);
+        const formattedProducts = products.map(p => ({
+          ...p,
+          id: p._id || p.id,
+          sellerName: p.addedBy?.name || 'Unknown Seller',
+          sellerId: p.addedBy?.id || p.addedBy,
+          sellerType: p.sellerType || 'farmer'
+        }));
+
+        allProducts = allProducts.concat(formattedProducts);
+      } catch (error) {
+        console.error('❌ Error fetching products:', error);
+      }
+    }
+
+    // Sort by price
+    allProducts.sort((a, b) => a.price - b.price);
 
     res.render('marketplace-buy', {
       user: req.session.user,
-      products: formattedProducts.slice(0, parseInt(limit)),
+      products: allProducts.slice(0, parseInt(limit)),
       category: category || 'all',
       sellerType: sellerType || 'all',
       search: search || '',
@@ -138,193 +173,6 @@ router.get('/livestock', async (req, res) => {
 // ============================================
 // API ROUTES - JSON responses
 // ============================================
-
-// Products API - Unified endpoint for all products (company + farmer crops)
-router.get('/api/products', async (req, res) => {
-  try {
-    const { category, sellerType, search, limit = 50 } = req.query;
-
-    console.log('🔍 Products API called with:', { category, sellerType, search, limit });
-
-    let allProducts = [];
-
-    // Get company products (seeds, fertilizers, IoT devices)
-    if (!sellerType || sellerType === 'all' || sellerType === 'company') {
-      try {
-        const productQuery = { isApproved: true, isAvailable: true };
-        if (category && category !== 'all' && category !== 'crop') {
-          productQuery.category = category;
-        }
-        if (search) {
-          productQuery.name = { $regex: search, $options: 'i' };
-        }
-
-        const products = await ProductStorage.find(productQuery);
-        console.log(`📦 Found ${products.length} company products`);
-
-        const formattedProducts = products.map(p => ({
-          id: p.id || p._id,
-          name: p.name,
-          category: p.category,
-          description: p.description,
-          price: p.price,
-          quantity: p.quantity,
-          unit: p.unit || 'unit',
-          sellerType: 'company',
-          sellerId: p.addedBy?._id || p.addedBy?.id || p.addedBy,
-          sellerName: 'DigiFarmHelp (Company)',
-          isCompanyProduct: true,
-          deliveryAvailable: true,
-          location: 'Online Store'
-        }));
-
-        allProducts = allProducts.concat(formattedProducts);
-      } catch (error) {
-        console.error('❌ Error fetching company products:', error);
-      }
-    }
-
-    // Get farmer/merchant crops
-    if (!sellerType || sellerType === 'all' || sellerType === 'farmer' || sellerType === 'merchant') {
-      try {
-        const cropQuery = { isApproved: true, isAvailable: true };
-        if (category === 'crop' || category === 'all') {
-          // Include all crops
-        } else if (category && category !== 'all') {
-          // Skip crops if specific non-crop category requested
-          console.log('⏭️ Skipping crops for category:', category);
-        }
-
-        if (search) {
-          cropQuery.cropName = { $regex: search, $options: 'i' };
-        }
-
-        const crops = await CropListingStorage.find(cropQuery);
-        console.log(`🌾 Found ${crops.length} crop listings`);
-
-        const formattedCrops = crops.map(crop => ({
-          id: crop.id || crop._id,
-          name: crop.cropName,
-          category: 'crop',
-          description: crop.description || `Fresh ${crop.cropName} from ${crop.location_city || 'local farm'}`,
-          price: crop.pricePerUnit,
-          quantity: crop.quantity,
-          unit: crop.unit || 'kg',
-          sellerType: 'farmer',
-          sellerId: crop.farmerId?._id || crop.farmerId?.id || crop.farmerId,
-          sellerName: crop.farmerId?.name || 'Local Farmer',
-          location: `${crop.location_city || ''}, ${crop.location_state || ''}`.trim(),
-          deliveryAvailable: false,
-          pickupOnly: true
-        }));
-
-        allProducts = allProducts.concat(formattedCrops);
-      } catch (error) {
-        console.error('❌ Error fetching crops:', error);
-      }
-    }
-
-    // Apply seller type filter
-    if (sellerType && sellerType !== 'all') {
-      allProducts = allProducts.filter(p => p.sellerType === sellerType);
-    }
-
-    // Sort by relevance (company products first, then by price)
-    allProducts.sort((a, b) => {
-      if (a.sellerType === 'company' && b.sellerType !== 'company') return -1;
-      if (b.sellerType === 'company' && a.sellerType !== 'company') return 1;
-      return a.price - b.price;
-    });
-
-    // Limit results
-    const limitedProducts = allProducts.slice(0, parseInt(limit));
-
-    console.log(`✅ Returning ${limitedProducts.length} products`);
-
-    res.json({
-      success: true,
-      products: limitedProducts,
-      total: allProducts.length,
-      category: category || 'all',
-      sellerType: sellerType || 'all'
-    });
-
-  } catch (error) {
-    console.error('❌ Products API error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to load products',
-      products: []
-    });
-  }
-});
-
-// Livestock API
-router.get('/api/livestock', async (req, res) => {
-  try {
-    const { animalType, search, limit = 50 } = req.query;
-
-    console.log('🔍 Livestock API called with:', { animalType, search, limit });
-
-    const query = { isAvailable: true, isApproved: true };
-
-    if (animalType && animalType !== 'all') {
-      query.animalType = animalType;
-    }
-
-    if (search) {
-      query.animalName = { $regex: search, $options: 'i' };
-    }
-
-    let livestock = await LivestockStorage.find(query);
-    console.log(`🐄 Found ${livestock.length} livestock listings`);
-
-    // Format livestock data
-    const formattedLivestock = livestock.map(l => ({
-      id: l.id || l._id,
-      animalName: l.animalName,
-      animalType: l.animalType,
-      breed: l.breed,
-      age: l.age,
-      ageUnit: l.ageUnit || 'months',
-      price: l.price,
-      description: l.description,
-      quantity: l.quantity || 1,
-      location: `${l.location?.city || l.city || ''}, ${l.location?.state || l.state || ''}`.trim(),
-      sellerId: l.sellerId?._id || l.sellerId?.id || l.sellerId,
-      sellerName: l.sellerId?.name || 'Livestock Seller',
-      sellerType: 'farmer',
-      images: l.images || [],
-      healthStatus: l.healthStatus || 'Healthy',
-      vaccinationStatus: l.vaccinationStatus || 'Up to date'
-    }));
-
-    // Sort by price
-    formattedLivestock.sort((a, b) => a.price - b.price);
-
-    // Limit results
-    const limitedLivestock = formattedLivestock.slice(0, parseInt(limit));
-
-    console.log(`✅ Returning ${limitedLivestock.length} livestock`);
-
-    res.json({
-      success: true,
-      livestock: limitedLivestock,
-      total: livestock.length,
-      animalType: animalType || 'all'
-    });
-
-  } catch (error) {
-    console.error('❌ Livestock API error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to load livestock',
-      livestock: []
-    });
-  }
-});
-
-// ============================================
 // CREATE LISTING ROUTES
 // ============================================
 
@@ -336,6 +184,11 @@ router.get('/sell/create', isAuthenticated, (req, res) => {
 // Create livestock listing page
 router.get('/livestock/create', isAuthenticated, (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'html', 'marketplace-livestock-create.html'));
+});
+
+// Create crops listing page
+router.get('/crops/create', isAuthenticated, (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'marketplace-crops-create.html'));
 });
 
 // ============================================
@@ -417,112 +270,153 @@ router.post('/livestock/create', isAuthenticated, async (req, res) => {
   }
 });
 
+// Create crops listing
+router.post('/crops/create', isAuthenticated, async (req, res) => {
+  try {
+    const cropData = {
+      cropName: req.body.cropName,
+      quantity: parseInt(req.body.quantity),
+      unit: req.body.unit || 'kg',
+      pricePerUnit: parseFloat(req.body.pricePerUnit),
+      description: req.body.description,
+      location_city: req.body.city,
+      location_state: req.body.state,
+      farmerId: req.session.user.id,
+      isApproved: true, // Auto-approve for now
+      isAvailable: true
+    };
+
+    const crop = await CropListingStorage.create(cropData);
+
+    res.json({
+      success: true,
+      message: 'Crop listed successfully!',
+      cropId: crop._id,
+      redirect: '/marketplace/buy?category=crop'
+    });
+
+  } catch (error) {
+    console.error('❌ Crop creation error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to create crop listing'
+    });
+  }
+});
+
 // ============================================
 // LEGACY ROUTES - Redirect to new structure
 // ============================================
 
-// Legacy crop routes - redirect to buy page
+// Legacy crop routes - redirect to API
 router.get('/crops', (req, res) => {
   res.redirect('/marketplace/buy?category=crop');
 });
 
-router.get('/crops/create', (req, res) => {
-  res.redirect('/marketplace/sell');
-});
-
-router.post('/crops/create', (req, res) => {
-  res.redirect('/marketplace/sell/create');
-});
-
 // Legacy products route - redirect to API
 router.get('/products', (req, res) => {
-  res.redirect('/marketplace/api/products');
+  res.redirect('/api/marketplace/products');
+});
+
+// ============================================
+// ORDER CREATION API - For marketplace purchases
+// ============================================
+router.post('/api/create-order', isAuthenticated, async (req, res) => {
+  try {
+    const { productId, quantity, totalAmount, deliveryAddress, paymentMethod, paymentStatus } = req.body;
+    
+    if (!productId || !quantity || !totalAmount) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: productId, quantity, totalAmount'
+      });
+    }
+
+    const qtyNum = parseInt(quantity);
+    let product = null;
+    let productType = 'product';
+
+    // Try to find product in ProductStorage
+    try {
+      product = await ProductStorage.findById(productId);
+      productType = 'product';
+    } catch (e) {
+      // Try to find in CropListingStorage
+      product = await CropListingStorage.findById(productId);
+      productType = 'crop';
+    }
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: 'Product not found'
+      });
+    }
+
+    // Check if enough stock
+    if (product.quantity < qtyNum) {
+      return res.status(400).json({
+        success: false,
+        error: `Insufficient stock. Available: ${product.quantity}, Requested: ${qtyNum}`
+      });
+    }
+
+    // Create order record
+    const pool = require('../config/database').getPool();
+    const pricePerUnit = productType === 'crop' ? product.pricePerUnit : (product.price || 0);
+    const unit = product.unit || 'unit';
+    const sellerId = productType === 'crop' ? product.farmerId : (product.addedBy?.id || null);
+    const sellerType = product.sellerType || 'farmer';
+    
+    const [orderResult] = await pool.query(
+      `INSERT INTO orders 
+       (buyerId, productId, productType, productName, quantity, unit, pricePerUnit, totalAmount, sellerType, sellerId, deliveryAddress, paymentMethod, paymentStatus, orderStatus, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+      [
+        req.session.user.id,
+        productId,
+        productType,
+        productType === 'crop' ? product.cropName : (product.name || 'Product'),
+        qtyNum,
+        unit,
+        pricePerUnit,
+        totalAmount,
+        sellerType,
+        sellerId,
+        deliveryAddress || 'Not specified',
+        paymentMethod || 'card',
+        paymentStatus || 'completed',
+        'confirmed'
+      ]
+    );
+
+    // Reduce stock quantity
+    const newQuantity = product.quantity - qtyNum;
+    if (productType === 'product') {
+      await ProductStorage.update(productId, { quantity: newQuantity, isAvailable: newQuantity > 0 });
+    } else {
+      await CropListingStorage.update(productId, { quantity: newQuantity, isAvailable: newQuantity > 0 });
+    }
+
+    console.log(`✅ Order created: ${orderResult.insertId} | Product: ${productId} | Qty: ${qtyNum} | Stock reduced to: ${newQuantity}`);
+
+    res.json({
+      success: true,
+      orderId: orderResult.insertId,
+      message: 'Order placed successfully',
+      stockReduced: qtyNum,
+      remainingStock: newQuantity
+    });
+
+  } catch (error) {
+    console.error('❌ Order creation error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to create order: ' + error.message
+    });
+  }
 });
 
 module.exports = router;
-router.post('/orders', isAuthenticated, async (req, res) => {
-  try {
-    const { productId, cropId, productType, quantity, pricePerUnit, totalAmount, sellerType, sellerId, deliveryAddress, pickupLocation, paymentMethod, paymentStatus, orderStatus } = req.body;
-    
-    if (!productType || !quantity || !pricePerUnit || !totalAmount) {
-      return res.status(400).json({ success: false, error: 'Missing required fields' });
-    }
-    
-    // Convert _id to id if needed (for compatibility)
-    const productIdNum = productId ? (typeof productId === 'string' && productId.includes('_') ? parseInt(productId.split('_')[1]) : parseInt(productId)) : null;
-    const cropIdNum = cropId ? (typeof cropId === 'string' && cropId.includes('_') ? parseInt(cropId.split('_')[1]) : parseInt(cropId)) : null;
-    
-    // Validate stock availability and update stock
-    if (productType === 'product' && productIdNum) {
-      const product = await ProductStorage.findById(productIdNum);
-      if (!product) {
-        console.error('❌ Product not found:', productIdNum);
-        return res.status(404).json({ success: false, error: 'Product not found' });
-      }
-      const qtyNum = parseFloat(quantity);
-      if (product.quantity < qtyNum) {
-        console.error(`❌ Insufficient stock: requested ${qtyNum}, available ${product.quantity}`);
-        return res.status(400).json({ success: false, error: `Only ${product.quantity} ${product.unit} available` });
-      }
-      // Update stock - use id field
-      const oldQuantity = product.quantity;
-      const newQuantity = Math.max(0, product.quantity - qtyNum);
-      await ProductStorage.update(product.id, {
-        quantity: newQuantity
-      });
-    } else if (productType === 'crop' && cropIdNum) {
-      const crop = await CropListingStorage.findById(cropIdNum);
-      if (!crop) {
-        console.error('❌ Crop not found:', cropIdNum);
-        return res.status(404).json({ success: false, error: 'Crop not found' });
-      }
-      const qtyNum = parseFloat(quantity);
-      if (crop.quantity < qtyNum) {
-        console.error(`❌ Insufficient stock: requested ${qtyNum}, available ${crop.quantity}`);
-        return res.status(400).json({ success: false, error: `Only ${crop.quantity} ${crop.unit} available` });
-      }
-      // Update stock - use id field
-      const oldQuantity = crop.quantity;
-      const newQuantity = Math.max(0, crop.quantity - qtyNum);
-      await CropListingStorage.update(crop.id, {
-        quantity: newQuantity
-      });
-    } else {
-      console.warn('⚠️  No product or crop ID provided for stock update');
-    }
-    
-    // Create order
-    const pool = require('../config/database').getPool();
-    const [result] = await pool.query(
-      `INSERT INTO orders 
-       (buyerId, productId, cropId, productType, productName, quantity, unit, pricePerUnit, totalAmount, sellerType, sellerId, deliveryAddress, pickupLocation, paymentMethod, paymentStatus, orderStatus)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        req.session.user.id,
-        productIdNum || null,
-        cropIdNum || null,
-        productType,
-        req.body.productName,
-        parseFloat(quantity),
-        req.body.unit,
-        parseFloat(pricePerUnit),
-        parseFloat(totalAmount),
-        sellerType,
-        sellerId ? parseInt(sellerId) : null,
-        deliveryAddress || null,
-        pickupLocation || null,
-        paymentMethod,
-        paymentStatus || 'pending',
-        orderStatus || 'pending'
-      ]
-    );
-    
-    res.json({ success: true, orderId: result.insertId });
-  } catch (error) {
-    console.error('❌ Order creation error:', error);
-    console.error('Error stack:', error.stack);
-    res.status(500).json({ success: false, error: 'Failed to create order: ' + error.message });
-  }
-});
 
 module.exports = router;

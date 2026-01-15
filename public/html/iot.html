@@ -91,7 +91,7 @@
       <div class="modal-content">
         <span class="close" onclick="document.getElementById('deviceModal').style.display='none'">&times;</span>
         <h2>Register New IoT Device</h2>
-        <form id="deviceForm">
+        <form id="iot-register-form">
           <div class="form-group">
             <label for="deviceName">Device Name</label>
             <input type="text" id="deviceName" name="deviceName" required>
@@ -250,40 +250,6 @@
           if (deviceId) updateDeviceData(deviceId);
         });
       }, 30000);
-
-      // Device Registration Form Handler
-      document.getElementById('deviceForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        const formData = new FormData(this);
-        const deviceData = {
-          deviceName: formData.get('deviceName'),
-          deviceId: formData.get('deviceId'),
-          deviceType: formData.get('deviceType'),
-          location: formData.get('location') || ''
-        };
-        
-        try {
-          const response = await fetch('/iot/register', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(deviceData)
-          });
-          
-          const data = await response.json();
-          
-          if (data.success) {
-            document.getElementById('deviceModal').style.display = 'none';
-            this.reset();
-            loadDevices(); // Reload devices list
-          } else {
-            alert('Registration failed: ' + (data.error || 'Unknown error'));
-          }
-        } catch (error) {
-          console.error('Device registration error:', error);
-          alert('An error occurred. Please try again.');
-        }
-      });
     </script>
   </main>
   
@@ -291,5 +257,6 @@
   
   <script src="/js/main.js"></script>
   <script src="/js/components.js"></script>
+  <script src="/js/iot-form-handler.js"></script>
 </body>
 </html>

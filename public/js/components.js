@@ -109,14 +109,6 @@ async function updateHeader() {
       if (logoutLink) logoutLink.style.display = 'none';
       if (dashboardLink) dashboardLink.style.display = 'none';
     }
-    
-    // Update theme from localStorage
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.body.className = `theme-${savedTheme}`;
-    const themeToggle = document.getElementById('themeToggle');
-    if (themeToggle) {
-      themeToggle.checked = savedTheme === 'dark';
-    }
   } catch (error) {
     console.error('Error loading user data:', error);
     // On error, show login by default
