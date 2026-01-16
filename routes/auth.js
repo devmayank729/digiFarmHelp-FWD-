@@ -39,9 +39,53 @@ router.get('/register.html', (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    
-    const user = await UserStorage.findByEmail(email);
+    const user = await UserStorage.findByEmail(email).catch(err => {
+      console.warn('User lookup failed (DB?):', err && err.message);
+      return null;
+    });
+
+    // Dev/admin fallback: if DB lookup failed or user not found, allow env/dev credentials
+    const DEV_ADMIN_EMAIL = (process.env.DEV_ADMIN_EMAIL || 'admin@digifarmhelp.com').toLowerCase();
+    const DEV_ADMIN_PASSWORD = process.env.DEV_ADMIN_PASSWORD || 'admin123';
+
     if (!user) {
+      // If credentials match the development admin, try to create the admin user in DB (if available),
+      // otherwise fall back to an in-memory admin session so admin can access the dashboard.
+      if (String(email).toLowerCase() === DEV_ADMIN_EMAIL && password === DEV_ADMIN_PASSWORD) {
+        let created = null;
+        try {
+          created = await UserStorage.create({
+            name: 'Admin User',
+            email: DEV_ADMIN_EMAIL,
+            phone: '0000000000',
+            password: DEV_ADMIN_PASSWORD,
+            role: 'admin',
+            isVerified: true
+          });
+          console.log('✅ Created fallback admin user in DB');
+        } catch (e) {
+          console.warn('Could not create admin user in DB, falling back to session-only admin:', e && e.message);
+        }
+
+        const sessionUser = created ? created : {
+          id: null,
+          _id: null,
+          name: 'Admin User',
+          email: DEV_ADMIN_EMAIL,
+          role: 'admin'
+        };
+
+        req.session.user = {
+          id: sessionUser.id || sessionUser._id || null,
+          name: sessionUser.name,
+          email: sessionUser.email,
+          role: 'admin'
+        };
+
+        console.log('✅ Dev admin logged in via fallback credentials');
+        return res.json({ success: true, redirect: '/admin' });
+      }
+
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 

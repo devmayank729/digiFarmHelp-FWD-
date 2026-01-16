@@ -313,9 +313,9 @@ router.get('/crops', (req, res) => {
   res.redirect('/marketplace/buy?category=crop');
 });
 
-// Legacy products route - redirect to API
+// Legacy products route - serve products page (was redirecting to API)
 router.get('/products', (req, res) => {
-  res.redirect('/api/marketplace/products');
+  res.sendFile(path.join(__dirname, '..', 'public', 'html', 'marketplace-products.html'));
 });
 
 // ============================================

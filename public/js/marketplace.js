@@ -25,11 +25,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ============================================
 async function loadCrops() {
   try {
-    const response = await fetch('/marketplace/api/crops');
+    const response = await fetch('/api/marketplace/crops');
     if (!response.ok) throw new Error('Failed to load crops');
     
     const data = await response.json();
-    const crops = data.crops || [];
+    const crops = data.data || [];
     const grid = document.querySelector('.listings-grid');
     
     if (!grid) return;
@@ -118,11 +118,11 @@ async function loadCrops() {
 // ============================================
 async function loadProducts() {
   try {
-    const response = await fetch('/marketplace/api/products');
+    const response = await fetch('/api/marketplace/products' + window.location.search);
     if (!response.ok) throw new Error('Failed to load products');
-    
+
     const data = await response.json();
-    const products = data.products || [];
+    const products = data.data || [];
     const grid = document.querySelector('.listings-grid') || document.querySelector('.products-grid');
     
     if (!grid) return;
@@ -137,6 +137,8 @@ async function loadProducts() {
     products.forEach(product => {
       const card = document.createElement('div');
       card.className = 'listing-card';
+      const prodId = product.id || product._id || '';
+      const qty = product.quantity != null ? product.quantity : (product.stock || 0);
       card.innerHTML = `
         <div class="listing-header">
           <h3>${product.name || 'Unknown Product'}</h3>
@@ -144,12 +146,12 @@ async function loadProducts() {
         </div>
         <div class="listing-info">
           <p><strong>Category:</strong> ${product.category || 'N/A'}</p>
-          <p><strong>Price:</strong> ₹${product.price || 0}/${product.unit || 'unit'}</p>
-          <p><strong>Stock:</strong> ${product.stock || 0} ${product.unit || 'units'}</p>
+          <p><strong>Price:</strong> ₹${product.price != null ? product.price : 0}/${product.unit || 'unit'}</p>
+          <p><strong>Stock:</strong> ${qty} ${product.unit || 'units'}</p>
           ${product.description ? `<p>${product.description}</p>` : ''}
         </div>
         <div class="listing-actions">
-          <button class="btn btn-primary" onclick="buyProduct('${product._id}', '${product.name}', ${product.price}, ${product.quantity || product.stock || 0}, '${product.unit || 'unit'}')">Buy Now</button>
+          <button class="btn btn-primary" onclick="buyProduct('${prodId}', '${(product.name||'').replace(/'/g, "\\'")}', ${product.price || 0}, ${qty}, '${product.unit || 'unit'}')">Buy Now</button>
         </div>
       `;
       grid.appendChild(card);
@@ -169,11 +171,11 @@ async function loadProducts() {
 // ============================================
 async function loadLivestock() {
   try {
-    const response = await fetch('/marketplace/api/livestock');
+    const response = await fetch('/api/marketplace/livestock');
     if (!response.ok) throw new Error('Failed to load livestock');
     
     const data = await response.json();
-    const livestock = data.livestock || [];
+    const livestock = data.data || [];
     const grid = document.querySelector('.listings-grid');
     
     if (!grid) return;
@@ -197,7 +199,6 @@ async function loadLivestock() {
         <div class="listing-info">
           <p><strong>Breed:</strong> ${item.breed || 'N/A'}</p>
           <p><strong>Age:</strong> ${item.age || 'N/A'} years</p>
-          <p><strong>Quantity:</strong> ${item.quantity || 0}</p>
           <p><strong>Price:</strong> ₹${item.price || 0}</p>
           ${item.milkProduction && item.milkProduction.perDay ? `<p><strong>Milk Production:</strong> ${item.milkProduction.perDay} liters/day</p>` : ''}
           <p><strong>Location:</strong> ${location.city || ''}, ${location.state || ''}</p>

@@ -31,7 +31,20 @@ async function initDefaultAdmin() {
       });
       console.log('✅ Default admin user created: admin@digifarmhelp.com / admin123');
     } else {
-      console.log('✅ Admin user already exists');
+      // Ensure admin password matches expected default for development convenience
+      try {
+        const bcrypt = require('bcryptjs');
+        const matches = await bcrypt.compare('admin123', adminUser.password || '');
+        if (!matches) {
+          // Update password to default (will be hashed by storage layer)
+          await UserStorage.update(adminUser.id || adminUser._id, { password: 'admin123' });
+          console.log('🔁 Admin password was reset to default admin123 for development');
+        } else {
+          console.log('✅ Admin user already exists');
+        }
+      } catch (e) {
+        console.warn('Could not verify/reset admin password:', e && e.message);
+      }
     }
   } catch (error) {
     console.error('❌ Error initializing admin:', error.message);
